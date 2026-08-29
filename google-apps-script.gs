@@ -15,24 +15,22 @@ function doPost(e) {
     var formatovanyDatumNarodenia = "";
     var vypocitanyVek = "";
 
-    if (!birthDateRaw) {
-      throw new Error('Datum narodenia je povinny.');
+    if (birthDateRaw) {
+      var birthDateParts = parseBirthDate(birthDateRaw);
+      if (birthDateParts) {
+        var today = new Date();
+        var age = today.getFullYear() - birthDateParts.year;
+        var monthDifference = (today.getMonth() + 1) - birthDateParts.month;
+        if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDateParts.day)) {
+          age--;
+        }
+        vypocitanyVek = age;
+        formatovanyDatumNarodenia = padTwoDigits(birthDateParts.day) + '.' +
+          padTwoDigits(birthDateParts.month) + '.' + birthDateParts.year;
+      } else {
+        formatovanyDatumNarodenia = birthDateRaw;
+      }
     }
-
-    var birthDateParts = parseBirthDate(birthDateRaw);
-    if (!birthDateParts) {
-      throw new Error('Neplatny datum narodenia: ' + birthDateRaw);
-    }
-
-    var today = new Date();
-    var age = today.getFullYear() - birthDateParts.year;
-    var monthDifference = (today.getMonth() + 1) - birthDateParts.month;
-    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDateParts.day)) {
-      age--;
-    }
-    vypocitanyVek = age;
-    formatovanyDatumNarodenia = padTwoDigits(birthDateParts.day) + '.' +
-      padTwoDigits(birthDateParts.month) + '.' + birthDateParts.year;
 
     // Čas odoslania z webu (Slovenský formát)
     var submittedAtRaw = getValue(e, 'submitted_at');
@@ -68,7 +66,8 @@ function doPost(e) {
     var body = "Na webe pribudla nová registrácia:\n\n" +
                "Meno rodiča: " + getValue(e, 'parent_name') + "\n" +
                "Meno dieťaťa: " + getValue(e, 'child_name') + "\n" +
-               "Dátum narodenia: " + formatovanyDatumNarodenia + " (Vek: " + vypocitanyVek + ")\n" +
+               "Dátum narodenia: " + (formatovanyDatumNarodenia || "neuvedený") +
+               (vypocitanyVek === "" ? "" : " (Vek: " + vypocitanyVek + ")") + "\n" +
                "Telefón: " + rawPhone + "\n" +
                "Email: " + getValue(e, 'email') + "\n" +
                "Mesto: " + getValue(e, 'city') + "\n" +
@@ -100,7 +99,7 @@ function getValue(e, key) {
 }
 
 function parseBirthDate(value) {
-  var match = String(value).trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  var match = String(value).trim().match(/^(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(\d{4})$/);
   if (!match) return null;
 
   var day = Number(match[1]);

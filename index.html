@@ -543,76 +543,6 @@ body {
     border-color: #dbe7f0;
 }
 
-.date-input-group .form-control {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
-.date-input-group .date-picker-btn {
-    position: relative;
-    z-index: 4;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-top-right-radius: 999px;
-    border-bottom-right-radius: 999px;
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-    border: 1px solid #dbe7f0;
-    border-left: 0;
-    background: #f4f9fd;
-    color: #2b4354;
-    font-weight: 700;
-    padding: 0 12px;
-    min-width: 48px;
-}
-
-.date-input-group .date-picker-btn:hover,
-.date-input-group .date-picker-btn:focus,
-.date-input-group .date-picker-btn:active {
-    background: #e9f4fb;
-    color: #2b4354;
-    border-color: #dbe7f0;
-    border-left: 0;
-    outline: 0;
-    box-shadow: none;
-}
-
-.date-input-group .date-picker-btn:focus-visible {
-    box-shadow: 0 0 0 0.2rem rgba(100, 177, 206, 0.16);
-}
-
-.date-input-group .date-picker-btn svg {
-    width: 20px;
-    height: 20px;
-    display: block;
-}
-
-.date-input-group .date-picker-native {
-    position: absolute;
-    z-index: 5;
-    top: 0;
-    right: 0;
-    width: 48px;
-    height: 100%;
-    opacity: 0.01;
-    cursor: pointer;
-}
-
-.date-input-group.has-programmatic-picker .date-picker-native {
-    pointer-events: none;
-}
-
-.date-input-group .date-picker-native::-webkit-calendar-picker-indicator {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    cursor: pointer;
-}
-
 .form-control:focus,
 .form-control:focus-visible {
     border-color: #64b1ce;
@@ -914,15 +844,7 @@ footer {
                             <input class="form-control" type="text" name="child_name" placeholder="Meno dieťaťa" required>
                         </div>
                         <div class="col-md-6">
-                            <div class="input-group date-input-group">
-                                <input class="form-control" id="birth-date-field" type="text" name="birth_date" placeholder="Dátum narodenia (DD.MM.RRRR)" inputmode="numeric" autocomplete="bday" maxlength="10" pattern="^\d{2}\.\d{2}\.\d{4}$" required>
-                                <button class="btn date-picker-btn" type="button" id="birth-date-picker-btn" aria-label="Otvoriť kalendár" title="Otvoriť kalendár">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                        <path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.25A2.75 2.75 0 0 1 22 6.75v12.5A2.75 2.75 0 0 1 19.25 22H4.75A2.75 2.75 0 0 1 2 19.25V6.75A2.75 2.75 0 0 1 4.75 4H6V3a1 1 0 0 1 1-1Zm12.25 8H4v9.25c0 .41.34.75.75.75h14.5c.41 0 .75-.34.75-.75V10ZM4.75 6A.75.75 0 0 0 4 6.75V8h16V6.75a.75.75 0 0 0-.75-.75H18v1a1 1 0 1 1-2 0V6H8v1a1 1 0 1 1-2 0V6H4.75Z"/>
-                                    </svg>
-                                </button>
-                                <input class="date-picker-native" id="birth-date-native" type="date" aria-label="Otvoriť kalendár" title="Otvoriť kalendár">
-                            </div>
+                            <input class="form-control" type="text" name="birth_date" placeholder="Dátum narodenia" autocomplete="bday">
                         </div>
                         <div class="col-md-6">
                             <input class="form-control" type="tel" name="phone" placeholder="Telefón" required>
@@ -1078,64 +1000,6 @@ window.addEventListener('load', () => {
 const registraciaForm = document.getElementById('registracia-form');
 const registraciaSubmit = document.getElementById('registracia-submit');
 const submittedAtField = document.getElementById('submitted-at-field');
-const birthDateField = document.getElementById('birth-date-field');
-const birthDatePickerBtn = document.getElementById('birth-date-picker-btn');
-const birthDateNative = document.getElementById('birth-date-native');
-
-if (birthDateField) {
-    const convertDateToSlovakFormat = (isoDate) => {
-        const parts = isoDate.split('-');
-        if (parts.length !== 3) return '';
-        return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    };
-
-    const formatBirthDateInput = (rawText) => {
-        const digits = (rawText || '').replace(/\D/g, '').slice(0, 8);
-        const parts = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 8)];
-        return parts.filter(Boolean).join('.');
-    };
-
-    birthDateField.addEventListener('beforeinput', (event) => {
-        if (!event.data || !/\D/.test(event.data)) return;
-
-        const digits = birthDateField.value.replace(/\D/g, '');
-        if (![1, 2, 3, 4].includes(digits.length)) return;
-
-        event.preventDefault();
-        if (digits.length === 1) {
-            birthDateField.value = `0${digits}.`;
-        } else if (digits.length === 2) {
-            birthDateField.value = `${digits}.`;
-        } else if (digits.length === 3) {
-            birthDateField.value = `${digits.slice(0, 2)}.0${digits.slice(2)}.`;
-        } else {
-            birthDateField.value = `${digits.slice(0, 2)}.${digits.slice(2)}.`;
-        }
-    });
-
-    birthDateField.addEventListener('input', () => {
-        birthDateField.value = formatBirthDateInput(birthDateField.value);
-    });
-
-    if (birthDateNative && birthDatePickerBtn) {
-        if (typeof birthDateNative.showPicker === 'function') {
-            birthDateNative.parentElement?.classList.add('has-programmatic-picker');
-            birthDateNative.tabIndex = -1;
-            birthDateNative.setAttribute('aria-hidden', 'true');
-            birthDatePickerBtn.addEventListener('click', () => {
-                birthDateNative.showPicker();
-            });
-        } else {
-            birthDatePickerBtn.tabIndex = -1;
-            birthDatePickerBtn.setAttribute('aria-hidden', 'true');
-        }
-    }
-
-    birthDateNative?.addEventListener('change', () => {
-        if (!birthDateNative.value) return;
-        birthDateField.value = convertDateToSlovakFormat(birthDateNative.value);
-    });
-}
 
 if (registraciaForm && registraciaSubmit && submittedAtField) {
     registraciaForm.addEventListener('submit', async (event) => {
