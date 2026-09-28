@@ -61,6 +61,12 @@ function doPost(e) {
     sheet.appendRow(row);
 
     // KÓD NA ODOSLANIE EMAILU
+    var school = getValue(e, 'school');
+    var schoolName = getValue(e, 'school_name');
+    var schoolForEmail = schoolName ? school + ': ' + schoolName : school;
+    var grade = getValue(e, 'grade');
+    var gradeForEmail = grade === 'Iné' ? getValue(e, 'grade_other') : grade;
+
     var emailTo = "info@matikaplus.sk";
     var subject = "Nová registrácia z webu: " + getValue(e, 'child_name');
     var body = "Na webe pribudla nová registrácia:\n\n" +
@@ -71,6 +77,8 @@ function doPost(e) {
                "Telefón: " + rawPhone + "\n" +
                "Email: " + getValue(e, 'email') + "\n" +
                "Mesto: " + getValue(e, 'city') + "\n" +
+               "Škola: " + (schoolForEmail || "neuvedená") + "\n" +
+               "Ročník: " + (gradeForEmail || "neuvedený") + "\n" +
                "Čas odoslania: " + formatovanyCasOdoslania + "\n\n" +
                "Odkaz na tabuľku: https://google.com" + SPREADSHEET_ID;
                
