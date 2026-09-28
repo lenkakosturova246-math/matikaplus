@@ -537,14 +537,17 @@ body {
     border: 1px solid #eef5fb;
 }
 
-.form-control {
+.form-control,
+.form-select {
     border-radius: 999px;
     padding: 12px 16px;
     border-color: #dbe7f0;
 }
 
 .form-control:focus,
-.form-control:focus-visible {
+.form-control:focus-visible,
+.form-select:focus,
+.form-select:focus-visible {
     border-color: #64b1ce;
     box-shadow: 0 0 0 0.2rem rgba(100, 177, 206, 0.16);
 }
@@ -855,6 +858,38 @@ footer {
                         <div class="col-md-6">
                             <input class="form-control" type="text" name="city" placeholder="Mesto">
                         </div>
+                        <div class="col-md-6">
+                            <select class="form-select" name="school" id="school-field" aria-label="ZŠ/MŠ/iné" required>
+                                <option value="" selected disabled>ZŠ/MŠ/iné</option>
+                                <option value="ZŠ">ZŠ</option>
+                                <option value="MŠ">MŠ</option>
+                                <option value="Iná forma výučby">Iná forma výučby</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <select class="form-select" name="grade" id="grade-field" aria-label="Vyberte ročník v ZŠ/ MŠ" required>
+                                <option value="" selected disabled>Vyberte ročník v ZŠ/ MŠ</option>
+                                <option value="Malý v MŠ">Malý v MŠ</option>
+                                <option value="Stredný v MŠ">Stredný v MŠ</option>
+                                <option value="Predškolák">Predškolák</option>
+                                <option value="1. ročník ZŠ">1. ročník ZŠ</option>
+                                <option value="2. ročník ZŠ">2. ročník ZŠ</option>
+                                <option value="3. ročník ZŠ">3. ročník ZŠ</option>
+                                <option value="4. ročník ZŠ">4. ročník ZŠ</option>
+                                <option value="5. ročník ZŠ">5. ročník ZŠ</option>
+                                <option value="6. ročník ZŠ">6. ročník ZŠ</option>
+                                <option value="7. ročník ZŠ">7. ročník ZŠ</option>
+                                <option value="8. ročník ZŠ">8. ročník ZŠ</option>
+                                <option value="9. ročník ZŠ">9. ročník ZŠ</option>
+                                <option value="Iné">Iné</option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-none" id="school-name-wrapper">
+                            <input class="form-control" type="text" name="school_name" id="school-name-field" disabled>
+                        </div>
+                        <div class="col-12 d-none" id="grade-other-wrapper">
+                            <input class="form-control" type="text" name="grade_other" id="grade-other-field" placeholder="Napíšte inú formu výučby/nechodím ešte do MŠ" disabled>
+                        </div>
                         <input type="hidden" name="source" value="matikaplus-web">
                         <input type="hidden" name="submitted_at" id="submitted-at-field" value="">
                         <div class="col-12">
@@ -1000,6 +1035,45 @@ window.addEventListener('load', () => {
 const registraciaForm = document.getElementById('registracia-form');
 const registraciaSubmit = document.getElementById('registracia-submit');
 const submittedAtField = document.getElementById('submitted-at-field');
+const schoolField = document.getElementById('school-field');
+const schoolNameWrapper = document.getElementById('school-name-wrapper');
+const schoolNameField = document.getElementById('school-name-field');
+const gradeField = document.getElementById('grade-field');
+const gradeOtherWrapper = document.getElementById('grade-other-wrapper');
+const gradeOtherField = document.getElementById('grade-other-field');
+
+if (schoolField && schoolNameWrapper && schoolNameField) {
+    schoolField.addEventListener('change', () => {
+        const requiresSchoolName = schoolField.value === 'ZŠ' || schoolField.value === 'MŠ';
+
+        schoolNameWrapper.classList.toggle('d-none', !requiresSchoolName);
+        schoolNameField.disabled = !requiresSchoolName;
+        schoolNameField.required = requiresSchoolName;
+
+        if (requiresSchoolName) {
+            schoolNameField.placeholder = schoolField.value === 'ZŠ' ? 'Napíšte názov ZŠ' : 'Napíšte názov MŠ';
+            schoolNameField.focus();
+        } else {
+            schoolNameField.value = '';
+        }
+    });
+}
+
+if (gradeField && gradeOtherWrapper && gradeOtherField) {
+    gradeField.addEventListener('change', () => {
+        const usesCustomGrade = gradeField.value === 'Iné';
+
+        gradeOtherWrapper.classList.toggle('d-none', !usesCustomGrade);
+        gradeOtherField.disabled = !usesCustomGrade;
+        gradeOtherField.required = usesCustomGrade;
+
+        if (usesCustomGrade) {
+            gradeOtherField.focus();
+        } else {
+            gradeOtherField.value = '';
+        }
+    });
+}
 
 if (registraciaForm && registraciaSubmit && submittedAtField) {
     registraciaForm.addEventListener('submit', async (event) => {
