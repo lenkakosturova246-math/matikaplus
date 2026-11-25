@@ -13,6 +13,15 @@
     letter-spacing: 0.04em;
 }
 
+.navbar-brand-group {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-brand-group .navbar-brand {
+    margin-right: 0;
+}
+
 .navbar-brand .plus {
     color: #64b1ce;
     font-weight: 800;
@@ -28,6 +37,32 @@
 .navbar .nav-link:focus-visible {
     color: #b9ddff !important;
     transform: none;
+}
+
+.navbar .nav-donation-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin: 2px 8px;
+    padding: 0;
+    border: 1px solid #64b1ce;
+    border-radius: 50%;
+    background: #d9eef8;
+    color: #203040 !important;
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.navbar .nav-donation-link:hover,
+.navbar .nav-donation-link:focus-visible {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.45);
+    color: #ffffff !important;
+    transform: translateY(-1px);
 }
 
 .navbar .contact-btn {
@@ -87,3 +122,4 @@
 .navbar .navbar-toggler-icon {
     filter: brightness(0) invert(1);
 }
+

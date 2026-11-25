@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PODPORTE MATIKA+ – 2 % (3 %) z dane | MATIKA+</title>
+<link rel="icon" type="image/svg+xml" href="favicon-circle.svg?v=2">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="site-common.css">
+<style>
+:root {
+    --tax-navy: #1f3c63;
+    --tax-blue: #64b1ce;
+    --tax-pale: #eef7fb;
+}
+
+.donation-page {
+    overflow: hidden;
+    padding: 82px 0 0;
+}
+
+.tax-hero {
+    padding: 18px 0 18px;
+    background:
+        radial-gradient(circle at 82% 24%, rgba(100,177,206,0.20), transparent 22rem),
+        linear-gradient(135deg, rgba(255,255,255,0.98), rgba(238,247,251,0.96));
+}
+
+.tax-hero-grid {
+    max-width: 900px;
+}
+
+.tax-first-screen {
+    min-height: calc(100vh - 82px);
+    display: flex;
+    flex-direction: column;
+}
+
+.tax-hero h1 {
+    max-width: 760px;
+    margin: 0;
+    color: var(--tax-navy);
+    font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+    line-height: 1.05;
+}
+
+.tax-hero-heading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    white-space: nowrap;
+}
+
+.tax-hero-heading img {
+    width: clamp(48px, 6vw, 72px);
+    height: auto;
+    flex: 0 0 auto;
+}
+
+.tax-lead {
+    max-width: 920px;
+    margin: 18px auto 0;
+    color: #203040;
+    font-size: clamp(1.05rem, 1.8vw, 1.28rem);
+    font-weight: 700;
+    line-height: 1.55;
+}
+
+.tax-copy,
+.tax-copy p,
+.tax-section p,
+.tax-section li,
+.tax-disclaimer {
+    color: #516273;
+    line-height: 1.75;
+}
+
+.tax-copy p {
+    margin-bottom: 14px;
+}
+
+.tax-highlight {
+    color: var(--tax-navy);
+    font-weight: 800;
+}
+
+.tax-percent {
+    display: grid;
+    min-height: 260px;
+    place-items: center;
+    border: 1px solid rgba(100,177,206,0.26);
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 24px 54px rgba(32,45,58,0.12);
+    color: var(--tax-navy);
+    text-align: center;
+}
+
+.tax-percent strong {
+    display: block;
+    color: var(--tax-blue);
+    font-size: clamp(4.5rem, 8vw, 7.5rem);
+    line-height: 0.9;
+}
+
+.tax-percent span {
+    display: block;
+    margin-top: 14px;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.tax-section {
+    padding: clamp(48px, 7vw, 82px) 0;
+}
+
+.tax-section-alt {
+    background: rgba(238,247,251,0.72);
+}
+
+.tax-section-heading {
+    max-width: 780px;
+    margin: 0 auto 34px;
+    text-align: center;
+}
+
+.tax-section-heading h2 {
+    color: var(--tax-navy);
+    font-size: clamp(1.8rem, 3.5vw, 2.65rem);
+    font-weight: 800;
+}
+
+.tax-section-heading p {
+    margin: 10px 0 0;
+}
+
+.recipient-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 26px;
+    align-items: center;
+    padding: clamp(24px, 4vw, 38px);
+    border: 1px solid rgba(100,177,206,0.28);
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 18px 42px rgba(32,45,58,0.10);
+}
+
+.recipient-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 24px;
+    margin: 0;
+}
+
+.recipient-list div {
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: #f7fbfd;
+}
+
+.recipient-list dt {
+    color: #516273;
+    font-size: 0.88rem;
+}
+
+.recipient-list dd {
+    margin: 3px 0 0;
+    color: var(--tax-navy);
+    font-weight: 800;
+}
+
+.copy-ico {
+    min-width: 165px;
+}
+
+.tax-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.tax-card {
+    height: 100%;
+    padding: 24px;
+    border: 1px solid rgba(100,177,206,0.22);
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(32,45,58,0.07);
+}
+
+.tax-card h3,
+.tax-card h4 {
+    color: var(--tax-navy);
+    font-weight: 800;
+}
+
+.tax-card h3 {
+    font-size: 1.28rem;
+}
+
+.tax-card h4 {
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+}
+
+.tax-card p,
+.tax-card li {
+    margin-bottom: 8px;
+}
+
+.document-card {
+    display: flex;
+    min-height: 220px;
+    flex-direction: column;
+}
+
+.document-card p {
+    flex: 1;
+}
+
+.documents-section {
+    padding: 22px 0 36px;
+}
+
+.documents-section .tax-section-heading {
+    margin-bottom: 8px;
+}
+
+.documents-section .tax-section-heading h2 {
+    margin-bottom: 4px;
+    font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+}
+
+.documents-section .tax-section-heading p {
+    margin: 0;
+}
+
+.documents-grid {
+    max-width: 980px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.documents-grid .document-card {
+    min-height: 118px;
+    padding: 10px 14px;
+}
+
+.documents-grid .document-card h3 {
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+}
+
+.documents-grid .document-card p {
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.recipient-section {
+    padding: 6px 0 7px;
+    border-bottom: 1px solid rgba(100,177,206,0.18);
+}
+
+.recipient-section-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    align-items: center;
+}
+
+.recipient-section h2 {
+    flex: 0 0 auto;
+    margin: 0;
+    color: var(--tax-navy);
+    font-size: 1.18rem;
+    font-weight: 800;
+}
+
+.recipient-item {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin: 0;
+    padding: 4px 0 4px 14px;
+    border-left: 1px solid rgba(100,177,206,0.24);
+}
+
+.recipient-item dt {
+    margin: 0;
+    color: #516273;
+    font-size: 0.78rem;
+}
+
+.recipient-item dd {
+    margin: 0;
+    color: var(--tax-navy);
+    font-size: 0.92rem;
+    font-weight: 800;
+}
+
+.steps-grid {
+    max-width: 760px;
+    margin: 0 auto;
+    display: grid;
+    gap: 18px;
+}
+
+.step-card ol,
+.step-card ul {
+    margin: 0;
+    padding-left: 1.15rem;
+}
+
+.steps-grid .step-card {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
+
+.steps-grid .step-card + .step-card {
+    padding-top: 16px;
+    border-top: 1px solid rgba(100,177,206,0.24);
+    border-radius: 0;
+}
+
+.steps-grid .step-card h3 {
+    margin: 0 0 7px;
+    color: var(--tax-navy);
+    font-size: 1.12rem;
+}
+
+.steps-grid .step-card ol,
+.steps-grid .step-card p {
+    margin: 0;
+}
+
+.steps-grid .step-card ol {
+    display: block;
+    margin-top: 6px;
+}
+
+.steps-grid .step-card li {
+    margin-bottom: 4px;
+}
+
+#ako-poukazat {
+    min-height: calc(100vh - 82px);
+    padding: 38px 0;
+}
+
+#ako-poukazat .tax-section-heading {
+    margin-bottom: 18px;
+}
+
+.step-card li {
+    margin-bottom: 10px;
+}
+
+.impact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.impact-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 210px;
+    padding: 26px;
+}
+
+.impact-icon {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 18px;
+    place-items: center;
+    border-radius: 16px;
+    background: var(--tax-pale);
+    color: var(--tax-navy);
+    font-size: 1.6rem;
+}
+
+.impact-card h3 {
+    margin-bottom: 10px;
+    font-size: 1.12rem;
+}
+
+.percentage-box {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 1140px;
+    margin: 0 auto;
+    gap: 14px;
+}
+
+.percentage-example {
+    padding: 18px 20px;
+    border: 1px solid rgba(100,177,206,0.28);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(32,45,58,0.07);
+}
+
+.percentage-example h3 {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--tax-pale);
+    font-size: 1.25rem;
+}
+
+.percentage-example h4 {
+    margin: 18px 0 8px;
+    color: var(--tax-navy);
+    font-size: 1rem;
+}
+
+.percentage-example ul {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.percentage-example li {
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.percentage-example li:last-child {
+    margin-bottom: 0;
+}
+
+.percentage-example-scenario {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--tax-pale);
+}
+
+#ako-funguje {
+    min-height: calc(100vh - 82px);
+    padding: 24px 0;
+}
+
+#ako-funguje .tax-section-heading {
+    margin-bottom: 14px;
+}
+
+#ako-funguje .tax-section-heading h2 {
+    margin-bottom: 6px;
+    font-size: clamp(1.8rem, 3.5vw, 2.65rem);
+}
+
+#ako-funguje .tax-section-heading p {
+    margin: 0;
+}
+
+.percentage-example ul {
+    margin-bottom: 0;
+}
+
+.tax-final {
+    padding: clamp(58px, 8vw, 92px) 0;
+    background: linear-gradient(135deg, #203040 0%, #1f3c63 100%);
+    color: #ffffff;
+    text-align: center;
+}
+
+.tax-final h2 {
+    color: #ffffff;
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-weight: 800;
+}
+
+.tax-final p {
+    max-width: 760px;
+    margin: 18px auto 28px;
+    color: #ffffff;
+    line-height: 1.75;
+}
+
+.tax-final .btn-primary,
+.tax-hero .btn-primary {
+    box-shadow: 0 10px 24px rgba(100,177,206,0.24);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:focus-visible {
+    background: #203040;
+    border-color: #203040;
+    color: #ffffff;
+}
+
+.btn-outline-dark:hover,
+.btn-outline-dark:focus,
+.btn-outline-dark:focus-visible {
+    background: #203040;
+    border-color: #203040;
+    color: #ffffff;
+}
+
+.tax-section a,
+.tax-final a {
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.tax-section a:not(.btn):hover,
+.tax-section a:not(.btn):focus-visible {
+    color: #203040;
+}
+
+.tax-disclaimer {
+    margin: 8px auto 0;
+    max-width: 1100px;
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+
+.tax-footer {
+    padding: 18px 0;
+    background: #203040;
+    color: #dceaf2;
+    text-align: center;
+}
+
+@media (max-width: 991.98px) {
+    .tax-first-screen {
+        min-height: 0;
+    }
+
+    .tax-hero-grid,
+    .recipient-card,
+    .percentage-box {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tax-percent {
+        width: 220px;
+        min-height: 220px;
+        margin: 8px auto 0;
+    }
+
+    .copy-ico {
+        width: 100%;
+    }
+
+    .tax-grid,
+    .impact-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .documents-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .recipient-section-inner {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .recipient-section h2 {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 992px) {
+    .tax-first-screen {
+        min-height: calc(100vh - 90px);
+        padding-top: 8px;
+        justify-content: space-around;
+    }
+
+    .tax-hero {
+        padding: 22px 0;
+    }
+
+    .tax-lead {
+        margin-top: 20px;
+        line-height: 1.65;
+    }
+
+    .recipient-section {
+        padding: 8px 0 9px;
+    }
+
+    .recipient-section-inner {
+        width: calc(100% - 32px);
+        max-width: 1180px;
+    }
+
+    .documents-section {
+        padding: 34px 0 4px;
+    }
+
+    .documents-section .container {
+        width: calc(100% - 32px);
+        max-width: 1180px;
+    }
+
+    .documents-grid {
+        max-width: 1140px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .documents-grid .document-card {
+        min-height: 148px;
+        padding: 14px 18px;
+    }
+
+    .documents-grid .document-card h3 {
+        font-size: 1.12rem;
+    }
+
+    #ako-funguje .container {
+        width: calc(100% - 32px);
+        max-width: 1180px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .donation-page {
+        padding-top: 74px;
+    }
+
+    .recipient-list,
+    .tax-grid,
+    .steps-grid,
+    .impact-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .recipient-card,
+    .tax-card,
+    .percentage-example {
+        padding: 20px;
+    }
+
+    .tax-hero-heading {
+        white-space: normal;
+    }
+
+    .documents-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .recipient-section-inner {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .recipient-item {
+        border-left: 0;
+        border-top: 1px solid rgba(100,177,206,0.24);
+    }
+}
+</style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<main class="donation-page">
+    <div class="tax-first-screen">
+        <section class="tax-hero" id="uvod" aria-labelledby="donation-title">
+            <div class="container tax-hero-grid">
+                <div>
+                    <div class="tax-hero-heading">
+                        <img src="ziarovka.png" alt="">
+                        <h1 class="section-title" id="donation-title">Pomôžte nám rozvíjať našu školu.</h1>
+                    </div>
+                    <p class="tax-lead">Vďaka vašej podpore môžeme vytvárať ešte lepšie podmienky na vzdelávanie, pripravovať nové pomôcky, pracovné materiály a aktivity, ktoré deťom pomáhajú rozvíjať ich schopnosti.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="recipient-section" aria-labelledby="recipient-details-title">
+            <div class="container recipient-section-inner">
+                <h2 id="recipient-details-title">Údaje pre darovanie</h2>
+                <dl class="recipient-item">
+                    <dt>Názov</dt>
+                    <dd>OZ Malý lev</dd>
+                </dl>
+                <dl class="recipient-item">
+                    <dt>IČO</dt>
+                    <dd>56825315</dd>
+                </dl>
+                <dl class="recipient-item">
+                    <dt>Právna forma</dt>
+                    <dd>Občianske združenie</dd>
+                </dl>
+                <dl class="recipient-item">
+                    <dt>Sídlo</dt>
+                    <dd>Hollého 508/8, 922 03 Vrbové</dd>
+                </dl>
+            </div>
+        </section>
+
+        <section class="tax-section tax-section-alt documents-section" id="dokumenty" aria-labelledby="documents-title">
+            <div class="container">
+                <header class="tax-section-heading">
+                    <h2 id="documents-title">Potrebné dokumenty na stiahnutie</h2>
+                    <p>Stiahnite si tlačivá potrebné na poukázanie podielu dane.</p>
+                </header>
+                <div class="documents-grid">
+                    <article class="tax-card document-card">
+                        <h3>Potvrdenie o zaplatení dane</h3>
+                        <p>Potvrdenie, ktoré je súčasťou postupu pri poukázaní podielu dane.</p>
+                        <a class="btn btn-primary" href="dokumenty/2-percenta/potvrdenie-o-zaplateni-dane.pdf" target="_blank" rel="noopener noreferrer">Stiahnuť PDF</a>
+                    </article>
+                    <article class="tax-card document-card">
+                        <h3>Vyhlásenie o poukázaní podielu zaplatenej dane</h3>
+                        <p>Vyhlásenie určené na poukázanie podielu zaplatenej dane oprávnenému prijímateľovi.</p>
+                        <a class="btn btn-primary" href="dokumenty/2-percenta/vyhlasenie-poukazanie-podielu-dane.pdf" target="_blank" rel="noopener noreferrer">Stiahnuť PDF</a>
+                    </article>
+                    <article class="tax-card document-card">
+                        <h3>Potvrdenie o dobrovoľníckej činnosti</h3>
+                        <p>Vzor potvrdenia o dobrovoľníckej činnosti potrebný pri poukázaní 3 % z dane.</p>
+                        <a class="btn btn-primary" href="dokumenty/2-percenta/Potvrdenie%20o%20dobrovolnickej%20cinnosti.pdf" target="_blank" rel="noopener noreferrer">Stiahnuť PDF</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="tax-section" id="ako-poukazat" aria-labelledby="how-title">
+        <div class="container">
+            <header class="tax-section-heading">
+                <h2 id="how-title">Ako poukázať 2 % (3 %) z dane?</h2>
+            </header>
+            <div class="steps-grid">
+                <article class="tax-card step-card">
+                    <h3>A. Zamestnanec</h3>
+                    <p>Požiada zamestnávateľa o vykonanie ročného zúčtovania dane, o vystavenie Potvrdenia o zaplatení dane a vyplní Vyhlásenie o poukázaní podielu dane. Vyhlásenie s potvrdeniami doručí príslušnému daňovému úradu v stanovenej lehote.</p>
+                    <p><strong>3 %:</strong> možnosť poukázať 3 % pri splnení podmienky minimálne 40 hodín dobrovoľníckej činnosti a predložení potvrdenia.</p>
+                </article>
+                <article class="tax-card step-card">
+                    <h3>B. Fyzická osoba – podnikateľ alebo daňové priznanie</h3>
+                    <p>Údaje o prijímateľovi a výšku podielu zaplatenej dane môže uviesť priamo v daňovom priznaní do príslušnej časti formulára.</p>
+                </article>
+                <article class="tax-card step-card">
+                    <h3>C. Firma – právnická osoba</h3>
+                    <p>Právnická osoba môže poukázať 1 % alebo 2 % zo zaplatenej dane podľa zákonných podmienok a podľa toho, či splnila podmienku poskytnutia daru vo výške aspoň 0,5 % zaplatenej dane oprávneným subjektom.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="tax-section" id="ako-funguje" aria-labelledby="percentages-title">
+        <div class="container">
+            <header class="tax-section-heading">
+                <h2 id="percentages-title">Ako funguje poukazovanie percent z dane?</h2>
+                <p>Rozhodujete o časti dane, ktorú ste už zaplatili. Nepoukazujete ďalšiu peniazmi navyše.</p>
+            </header>
+            <div class="percentage-box">
+                <article class="percentage-example">
+                    <h3>Fyzické osoby</h3>
+                    <ul>
+                        <li>2 % zo zaplatenej dane môžu poukázať vybranej oprávnenej neziskovej organizácii.</li>
+                        <li>3 % môžu poukázať pri splnení podmienky minimálne 40 hodín dobrovoľníckej činnosti.</li>
+                        <li>Od roku 2026 môžu navyše poukázať 2 % jednému rodičovi a 2 % druhému rodičovi, ak rodičia spĺňajú zákonné podmienky.</li>
+                        <li>Spolu tak môžu poukázať až 6 %, prípadne 7 % pri splnení podmienky dobrovoľníctva.</li>
+                    </ul>
+                    <div class="percentage-example-scenario">
+                        <h4>Príklad rozdelenia</h4>
+                        <ul>
+                            <li>2 % neziskovej organizácii.</li>
+                            <li>2 % mame a 2 % otcovi.</li>
+                            <li>Pri splnení podmienky dobrovoľníctva možno neziskovej organizácii poukázať 3 % namiesto 2 %.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="percentage-example">
+                    <h3>Právnické osoby</h3>
+                    <ul>
+                        <li>1 % alebo 2 % zo zaplatenej dane podľa zákonných podmienok.</li>
+                        <li>Percentá právnických osôb sa nepoukazujú rodičom.</li>
+                    </ul>
+                    <p>Presné podmienky, minimálne sumy a termíny sa môžu meniť podľa zdaňovacieho obdobia.</p>
+                </article>
+            </div>
+            <p class="tax-disclaimer">Upozornenie: pravidlá, minimálne sumy a termíny sa môžu meniť. Pred podaním tlačív vždy overte aktuálne podmienky na stránkach <a href="https://www.financnasprava.sk/" target="_blank" rel="noopener noreferrer">Finančnej správy SR</a> a pre príslušné zdaňovacie obdobie.</p>
+        </div>
+    </section>
+
+</main>
+
+<footer class="tax-footer"><div class="container">© 2026 MATIKA+. Všetky práva vyhradené.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="navbar-loader.js?v=4"></script>
+<script>
+(() => {
+    const icoElement = document.getElementById('recipient-ico');
+    const copyButton = document.getElementById('copy-ico');
+    if (!icoElement || !copyButton) return;
+
+    const setCopyState = () => {
+        copyButton.disabled = !icoElement.textContent || icoElement.textContent.includes('[DOPLNIŤ]');
+    };
+
+    setCopyState();
+    copyButton.addEventListener('click', async () => {
+        if (copyButton.disabled) return;
+        try {
+            await navigator.clipboard.writeText(icoElement.textContent.trim());
+            copyButton.textContent = 'IČO skopírované';
+            setTimeout(() => { copyButton.textContent = 'Kopírovať IČO'; }, 1800);
+        } catch (error) {
+            copyButton.textContent = 'Skopírujte IČO ručne';
+        }
+    });
+})();
+</script>
+</body>
+</html>

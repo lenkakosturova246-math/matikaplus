@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Náš tím | MATIKA+</title>
+<link rel="icon" type="image/svg+xml" href="favicon-circle.svg?v=2">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="site-common.css">
+<style>
+.team-page {
+    padding: 82px 0 0;
+}
+
+.team-heading {
+    padding: 12px 0 20px;
+    text-align: center;
+}
+
+.team-heading h1 {
+    margin: 0;
+    color: #1f3c63;
+    font-family: 'Nunito Sans', 'Montserrat', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+}
+
+.team-group-heading {
+    margin: 18px 0 0;
+    color: #203040;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.team-person {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.95fr) minmax(0, 1.35fr);
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+    min-height: calc(100svh - 105px);
+    padding: 42px 0;
+    border-bottom: 1px solid rgba(100,177,206,0.25);
+}
+
+.team-person-photo,
+.team-photo-placeholder {
+    display: flex;
+    width: 100%;
+    max-height: min(78svh, 720px);
+    aspect-ratio: 4 / 5;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(100,177,206,0.1), rgba(255,255,255,0.94));
+    color: #5b6b7a;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(32,45,58,0.08);
+}
+
+.team-person-photo {
+    display: block;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+}
+
+.team-photo-placeholder {
+    padding: 20px;
+}
+
+.team-person-copy {
+    max-width: 690px;
+}
+
+.team-person-copy h3 {
+    margin-bottom: 20px;
+    color: #1f3c63;
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.team-bio {
+    margin-bottom: 0;
+    color: #203040;
+    font-size: 1.04rem;
+    line-height: 1.75;
+}
+
+.team-bio + .team-bio {
+    margin-top: 14px;
+}
+
+.dominika-copy .team-bio,
+.edita-copy .team-bio {
+    font-size: 0.94rem;
+}
+
+@media (max-width: 767.98px) {
+    .team-page {
+        padding: 74px 0 0;
+    }
+
+    .team-person {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+        min-height: 0;
+        padding: 32px 0;
+    }
+
+    .team-person-photo,
+    .team-photo-placeholder {
+        width: min(100%, 250px);
+        max-width: none;
+        max-height: none;
+        margin-inline: auto;
+        aspect-ratio: auto;
+    }
+
+    .team-person-photo {
+        object-fit: contain;
+    }
+
+    .team-photo-placeholder {
+        aspect-ratio: 2 / 3;
+    }
+
+    .team-person-copy h3 {
+        margin-bottom: 14px;
+        font-size: 1.55rem;
+    }
+}
+</style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<main class="team-page">
+    <div class="container">
+        <header class="team-heading">
+            <h1>Náš tím</h1>
+        </header>
+
+        <section class="team-group" aria-labelledby="owners-title">
+            <h2 class="team-group-heading" id="owners-title">Zakladatelia školy</h2>
+            <article class="team-person">
+                <img class="team-person-photo" src="Lenka1.jpg" alt="Bc. Lenka Kosturová">
+                <div class="team-person-copy">
+                    <h3>Bc. Lenka Kosturová</h3>
+                    <p class="team-bio">Vyštudovala som predškolskú a elementárnu pedagogiku, niekoľko rokov som bola lektorkou mentálnej matematiky v Bratislave a v Piešťanoch, individuálne pomáham deťom so zvládnutím ZŠ a SŠ učiva a pripravujem na 8-ročné gymnáziá či stredné školy. Milujem čísla a matematiku, rada vysvetľujem a snažím sa učiť prenesením príkladov do reality a zjednodušovaním postupov najviac ako sa dá. Som názoru, že matematiku sa môže naučiť každý, ale na všetko je potrebný individuálny prístup. Psychológia, osobný vzťah a pocit, že skoro všetko sa dá v dobrom prostredí a bez tlaku zvládnuť je na jednej úrovni so samotným učivom, jeho pochopením a precítením.</p>
+                    <p class="team-bio">V roku 2023 som si naplnila svoju dlhoročnú predstavu a otvorili sme školu matematiky v Piešťanoch. Pracujeme s deťmi od 3 rokov a snažíme sa ich priviesť k dobrému pocitu z matematiky a čísel. Na hodinách našich výnimočných pani učiteliek (nájsť taký dobrý učiteľský zbor naozaj nebolo jednoduché :) ) si zakladáme na dobrej klíme, pravidlách, malých skupinkách, individuálnom prístupe a rôznych uhloch pohľadu, ako učivo uchopiť. Snažíme sa nájsť balans medzi voľnou a tradičnou výchovou. Niekoľko mojich detí našlo radosť z matematiky a dostalo sa po individuálnej príprave na výborné matematické gymnáziá v Bratislave. Verím, že otvoríme túto radosť a dobrý pocit z matematiky čo najviac deťom.</p>
+                </div>
+            </article>
+            <article class="team-person">
+                <img class="team-person-photo" src="Barbora1.jpg" alt="Mgr. Barbora Almášiová">
+                <div class="team-person-copy">
+                    <h3>Mgr. Barbora Almášiová</h3>
+                    <p class="team-bio">Ako vyštudovaný pedagóg spevu sa primárne venujem hudobným aktivitám. Pôsobila som na základnej umeleckej škole v Ružomberku, viedla som hudobné kurzy Yamaha Class v Nitre a cenné skúsenosti som si odniesla aj zo základnej školy v Rusovciach. V poslednom období som navyše pomáhala s rozvojom intonácie študentkám predškolskej a elementárnej pedagogiky.</p>
+                    <p class="team-bio">V priebehu času som si uvedomila, že ma baví tvoriť prostredie, v ktorom sa ľudia cítia dobre, kde sa medzi sebou prepájajú a prirodzene sa formuje komunita. V istom období s mojou najlepšou kamarátkou začal vznikať nápad otvoriť si vlastnú školu a tvoriť svoj vlastný priestor. O rok nato sme spoločne otvorili matematickú školu v Piešťanoch, kde sa venujem administratíve, komunikácii s rodičmi, HR a vizuálnej stránke všetkého – od priestorov, výzdoby, webu až po pracovné listy pre deti.</p>
+                    <p class="team-bio">Mojou osobnou hodnotou, ktorú vnášame aj do nášho kolektívu, je individuálny a osobný vzťah medzi pedagógom a dieťaťom, tvorba harmonického prostredia potrebného na všestranný rozvoj, s dôrazom na zdravé hranice a celkovo dobrá klíma v našom kolektíve. Teší nás každý posun detí a to, že každé dieťa si z hodín odnesie niečo iné.</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="team-group" aria-labelledby="teachers-title">
+            <h2 class="team-group-heading" id="teachers-title">Pedagógovia</h2>
+            <article class="team-person">
+                <img class="team-person-photo" src="Edit.jpg" alt="Mgr. Edita Lukáčiková">
+                <div class="team-person-copy edita-copy">
+                    <h3>Mgr. Edita Lukáčiková</h3>
+                    <p class="team-bio">Vyštudovala som sociálnu pedagogiku a vychovávateľstvo, následne predškolskú pedagogiku a dlhodobo pôsobím ako riaditeľka Materskej školy vo Veľkom Orvišti. V rámci svojho profesijného rozvoja sa venujem manažmentu a sebahodnoteniu škôl. Absolvovala som profesijné vzdelávanie zamerané na skvalitňovanie predškolských zariadení, analýzu priestorového a materiálno-technického vybavenia škôlok a strategické plánovanie.</p>
+                    <p class="team-bio">Aktívne prispievam svojimi odbornými a metodickými textami do renomovaného slovenského časopisu „Predškolská výchova“. Medzi moje príspevky patria: <em>Ochutnávka vitamínov</em>, <em>Sluchom rozlišujeme dopravné prostriedky</em>, <em>Poznávanie členov rodiny</em>, <em>Mesto potrebuje zeleň</em>, <em>Svetlo a hry s baterkou</em>, <em>Šperkár</em> a <em>Tajomstvo vajíčka</em>.</p>
+                    <p class="team-bio">V krúžku Numicon už štvrtý rok vediem deti predškolského veku zábavnou formou k základom matematiky. Profilujem sa ako moderná pedagogička, ktorá flexibilne reaguje na zmeny v školstve a snaží sa prepojiť digitálne technológie s tradičnou výchovou. Počas pandémie koronavírusu som organizovala pravidelnú online výučbu cez aplikáciu ZOOM. Stretávala som sa s deťmi naživo v online priestore, aby som budúcim prvákom uľahčila prechod na základnú školu a zoznámila ich s digitálnymi formami komunikácie. Túto svoju odbornú prípravu som opísala v príspevku do zborníka pod titulom <em>Dištančné vzdelávanie v aplikácii ZOOM v predprimárnom vzdelávaní</em>. Medzi moje ďalšie tituly publikované v zborníkoch patria <em>Hovoriace štipce v predprimárnom vzdelávaní</em>, <em>Máme radi prírodu</em> a <em>Jeseň, pani bohatá</em>.</p>
+                    <p class="team-bio">Vo voľnom čase sa už desaťročie venujem deťom a mládeži ako dobrovoľníčka v Parlamente mladých mesta Vrbové.</p>
+                </div>
+            </article>
+            <article class="team-person">
+                <img class="team-person-photo" src="Domi.jpg" alt="Mgr. Dominika Imrišková">
+                <div class="team-person-copy dominika-copy">
+                    <h3>Mgr. Dominika Imrišková</h3>
+                    <p class="team-bio">Vyštudovala som Pedagogickú fakultu UK v Bratislave, učiteľstvo odborných predmetov pre 2. stupeň a žiakov stredných škôl, ale počas praxe som sa dostala pod vedením skúsenej špeciálnej pedagogičky k deťom predškolského veku – hoci som v rodine a v mladosti nemala možnosť venovať sa menším deťom, táto práca ma natoľko zaujala, že som sa v pracovnom živote rozhodla venovať práve jej. Pôsobila som v Bratislave v súkromných škôlkach ako učiteľka, potom prišli na rad vlastné deti a momentálne pracujem ako učiteľka v jednej piešťanskej materskej škole. Popri rodičovskej dovolenke som dostala možnosť postupne sa vrátiť k vzdelávaniu predškolských detí v škole Matika +.</p>
+                    <p class="team-bio">Zaujala ma pomôcka Numicon, ktorá si podľa mňa získa každé dieťa, ktoré ju zbadá a chytí do rúk – je veľmi vizuálne čistá, hravá a nabáda k tvorivosti. Deti sa pri hre s ňou nenápadne a mimovoľne učia zameriavať pozornosť na matematické pojmy a súvislosti, ktoré sú pre menšie deti veľmi abstraktné. Okrem pomôcky sa mi páči aj spôsob vedenia krúžku, to, že každé dieťa môže v sebe objaviť radosť z čísel, samotné prostredie školy a najnovšie aj to, že sa krúžok dostáva externe do škôlok a škôl.</p>
+                    <p class="team-bio">Vo svojom pracovnom, ale aj súkromnom živote sa stále rada vzdelávam na školeniach, či už podľa vlastného výberu alebo inovačných a aktualizačných vzdelávaniach, ktoré považujem za prínosné. So vzdelaním učiteľstva psychológie ma vždy bude zaujímať to, čo sa odráža vo svete detí – mladšieho aj staršieho veku a vo svojej práci sa prirodzene snažím zamerať na dieťa individuálne, lebo každé dieťa je pre mňa ako poklad, ktorý sa dá podporiť.</p>
+                </div>
+            </article>
+            <article class="team-person">
+                <img class="team-person-photo" src="Ivka.jpg" alt="Ing. Ivana Moravčíková">
+                <div class="team-person-copy">
+                    <h3>Ing. Ivana Moravčíková</h3>
+                    <p class="team-bio"><em>„Najkrajším výsledkom hodiny nie je správne vypočítaný príklad, ale dieťa, ktoré odchádza s pocitom, že to dokáže.“</em></p>
+                    <p class="team-bio">Vyštudovala som Slovenskú poľnohospodársku univerzitu v Nitre, odbor Ekonomika a manažment podniku. Počas štúdia som si zároveň rozšírila vzdelanie o doplnkové pedagogické štúdium, vďaka ktorému som získala kvalifikáciu na vyučovanie odborných predmetov na stredných odborných školách.</p>
+                    <p class="team-bio">Momentálne si užívam materskú dovolenku so svojím malým synčekom, no práca s deťmi a matematika mi zostávajú veľmi blízke.</p>
+                    <p class="team-bio">Pri vyučovaní je mi blízky najmä hravý a tvorivý prístup. Rada využívam matematické hry, názorné pomôcky, logické úlohy a rôzne aktivity, vďaka ktorým deti matematiku nielen počítajú, ale jej aj lepšie rozumejú. Páči sa mi, keď môžu samy premýšľať, skúšať rôzne možnosti a prichádzať na riešenia vlastnou cestou. Verím, že každé dieťa má svoje tempo a že aj zložité matematické úlohy sa dajú zvládnuť, keď sa k nim dopracujeme krok za krokom.</p>
+                </div>
+            </article>
+            <article class="team-person">
+                <img class="team-person-photo" src="Majka.png" alt="Mgr. Mária Bajaníková">
+                <div class="team-person-copy">
+                    <h3>Mgr. Mária Bajaníková</h3>
+                    <p class="team-bio">Vyštudovala som psychológiu a okrem učenia matematiky pôsobím aj ako školská psychologička na základnej škole.</p>
+                    <p class="team-bio">Prácu s deťmi mám veľmi rada a intenzívne sa jej venujem počas svojho profesijného aj osobného života. Verím, že každé dieťa je jedinečné, a preto si zaslúži individuálny prístup, ktorý rešpektuje jeho potreby, schopnosti a vlastné tempo učenia.</p>
+                    <p class="team-bio">Blízka je mi tiež tvorivá činnosť, ktorú rada vnášam do práce s deťmi. Snažím sa o to, aby učenie bolo predovšetkým o objavovaní, tvorení a radosti z nových poznatkov. Mojim cieľom je vytvárať príjemné a podnetné prostredie, v ktorom sa deti cítia bezpečne a kde môžu zažívať radosť z vlastných pokrokov - aby bola matematika pre deti zážitkom, na ktorý sa budú tešiť.</p>
+                </div>
+            </article>
+            <article class="team-person">
+                <img class="team-person-photo" src="Ema.jpg" alt="Bc. Ema Balla">
+                <div class="team-person-copy">
+                    <h3>Bc. Ema Balla</h3>
+                    <p class="team-bio">Vyštudovala som predškolskú a elementárnu pedagogiku na Trnavskej univerzite v Trnave. Svoje vzdelanie a poznatky som prirodzene ďalej rozvíjala aj popri výchove vlastných detí prostredníctvom webinárov a kníh zameraných na rešpektujúcu výchovu a emocionálnu inteligenciu detí.</p>
+                    <p class="team-bio">Blízkymi témami sú mi psychológia, ľudské myslenie, správanie a vnímanie. Zaujímam sa o to, ako deti premýšľajú, učia sa a čo potrebujú pre svoj prirodzený rozvoj. Tejto oblasti sa venujem aj prostredníctvom samoštúdia a odbornej literatúry.</p>
+                    <p class="team-bio">Súčasťou môjho života je aj domáce vzdelávanie vlastných detí, ktoré mi prináša cenné skúsenosti a hlbšie porozumenie individuálnym potrebám dieťaťa. Podieľam sa aj na vedení domoškoláckych skupín.</p>
+                    <p class="team-bio">V Matike + mi dáva veľký zmysel práca s matematickou pomôckou Numicon, ktorá deťom pomáha vytvárať si konkrétnu a názornú predstavu o číslach a matematických vzťahoch. Pri učení považujem za dôležité rešpektovať prirodzené potreby detí vrátane potreby pohybu, názornosti a vlastného objavovania. Tieto princípy preto prirodzene zapájam aj do svojich hodín.</p>
+                </div>
+            </article>
+        </section>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="navbar-loader.js?v=4"></script>
+</body>
+</html>

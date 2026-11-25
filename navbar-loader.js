@@ -5,8 +5,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const navbarMarkup = `
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
   <div class="container">
-    <a class="navbar-brand" href="#home">MATIKA<span class="plus">+</span></a>
-    <a class="navbar-rule-link" href="pravidla-skoly.html">Pravidlá školy</a>
+    <div class="navbar-brand-group">
+      <a class="navbar-brand" href="#home">MATIKA<span class="plus">+</span></a>
+      <a class="navbar-rule-link" href="pravidla-skoly.html">Pravidlá školy</a>
+    </div>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Prepnúť navigáciu">
       <span class="navbar-toggler-icon"></span>
@@ -15,11 +17,13 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="collapse navbar-collapse" id="navMenu">
       <ul class="navbar-nav ms-auto">
         <li class="nav-item"><a class="nav-link" href="#home" data-nav-home>Domov</a></li>
+        <li class="nav-item"><a class="nav-link" href="nas-tim.html">Náš tím</a></li>
         <li class="nav-item"><a class="nav-link" href="#kurzy" data-nav-kurzy>Kurzy</a></li>
         <li class="nav-item"><a class="nav-link" href="online-hodiny.html">Online hodiny</a></li>
         <li class="nav-item"><a class="nav-link" href="spoluprace-mszs.html">Spolupráce MŠ/ZŠ</a></li>
         <li class="nav-item"><a class="nav-link" href="akcie.html">Akcie</a></li>
         <li class="nav-item"><a class="nav-link" href="#registracia" data-nav-registracia>Registrácia</a></li>
+        <li class="nav-item"><a class="nav-link nav-donation-link" href="2-percenta.html" aria-label="2 % z dane" title="2 % z dane">2%</a></li>
         <li class="nav-item ms-lg-2"><a class="contact-btn" href="#kontakt" data-nav-kontakt>Kontakt</a></li>
       </ul>
     </div>
