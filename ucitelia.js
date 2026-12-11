@@ -12,18 +12,18 @@
     });
     const defaultCategories = [
         { id: null, nazov: 'Pracovné listy', ikona: '📄', nadradena: null, poradie: 10 },
-        { id: null, nazov: 'Mathematik', ikona: '🧮', nadradena: 'Pracovné listy', poradie: 11 },
+        { id: null, nazov: 'Mathematík', ikona: '🧮', nadradena: 'Pracovné listy', poradie: 11 },
         { id: null, nazov: 'MedziMath', ikona: '🧩', nadradena: 'Pracovné listy', poradie: 12 },
         { id: null, nazov: 'Math+', ikona: '➕', nadradena: 'Pracovné listy', poradie: 13 },
         { id: null, nazov: 'Doučovanie', ikona: '✏️', nadradena: 'Pracovné listy', poradie: 14 },
         { id: null, nazov: 'Metodické materiály', ikona: '🎥', nadradena: null, poradie: 20 },
-        { id: null, nazov: 'Mathematik', ikona: '🧮', nadradena: 'Metodické materiály', poradie: 21 },
+        { id: null, nazov: 'Mathematík', ikona: '🧮', nadradena: 'Metodické materiály', poradie: 21 },
         { id: null, nazov: 'MedziMath', ikona: '🧩', nadradena: 'Metodické materiály', poradie: 22 },
         { id: null, nazov: 'Math+', ikona: '➕', nadradena: 'Metodické materiály', poradie: 23 },
         { id: null, nazov: 'Doučovanie', ikona: '✏️', nadradena: 'Metodické materiály', poradie: 24 },
         { id: null, nazov: 'Výučbové videá YouTube', ikona: '🎥', nadradena: 'Metodické materiály', poradie: 25 },
         { id: null, nazov: 'Učebnice a pracovné zošity', ikona: '📚', nadradena: null, poradie: 30 },
-        { id: null, nazov: 'Mathematik', ikona: '🧮', nadradena: 'Učebnice a pracovné zošity', poradie: 31 },
+        { id: null, nazov: 'Mathematík', ikona: '🧮', nadradena: 'Učebnice a pracovné zošity', poradie: 31 },
         { id: null, nazov: 'MedziMath', ikona: '🧩', nadradena: 'Učebnice a pracovné zošity', poradie: 32 },
         { id: null, nazov: 'Math+', ikona: '➕', nadradena: 'Učebnice a pracovné zošity', poradie: 33 },
         { id: null, nazov: 'Doučovanie', ikona: '✏️', nadradena: 'Učebnice a pracovné zošity', poradie: 34 },
@@ -156,7 +156,7 @@
         if (name.includes('pracovné list')) return '📄';
         if (name.includes('zošit') || name.includes('učebnic')) return '📚';
         if (name.includes('odkaz')) return '🔗';
-        if (name.includes('mathematik') || name.includes('matemat')) return '🔢';
+        if (name.includes('mathematik') || name.includes('mathematík') || name.includes('matemat')) return '🔢';
         if (name.includes('medzimath')) return '🧩';
         if (name.includes('math+')) return '➕';
         if (name.includes('douč')) return '✏️';
@@ -625,6 +625,9 @@
         function renderMaterials() {
             const query = searchInput ? searchInput.value.trim().toLocaleLowerCase('sk') : '';
             const selectedCategory = categoryFilter ? categoryFilter.value : activeCategory;
+            list.classList.toggle('textbooks-grid',
+                selectedCategory === 'Učebnice a pracovné zošity'
+            );
             if (!selectedCategory) {
                 list.replaceChildren();
                 emptyState.hidden = true;
@@ -702,6 +705,9 @@
 
                 if (isPdf) {
                     card.classList.add('pdf-material-card');
+                    if ((material.kategoria || '').startsWith('Učebnice a pracovné zošity')) {
+                        card.classList.add('textbook-material-card');
+                    }
                     const viewButton = document.createElement('button');
                     viewButton.type = 'button';
                     viewButton.className = 'btn btn-primary';
