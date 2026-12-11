@@ -69,6 +69,21 @@ body {
     border-color: #64b1ce;
 }
 
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    background: #1f3c63;
+    border-color: #1f3c63;
+    color: #ffffff;
+}
+
+.btn-primary:active,
+.btn-primary.active,
+.btn-primary.is-active {
+    background: #d9eef8 !important;
+    border-color: #64b1ce !important;
+    color: #1f3c63 !important;
+}
+
 .btn-outline-dark {
     border-color: #203040;
     color: #203040;

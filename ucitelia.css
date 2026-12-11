@@ -1,0 +1,965 @@
+.teacher-auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 96px 0 48px;
+}
+
+.teacher-auth-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 620px);
+    gap: 24px;
+    max-width: 620px;
+    margin: 0 auto;
+    justify-content: center;
+}
+
+.teacher-auth-card,
+.teacher-auth-preview {
+    border: 1px solid rgba(100,177,206,0.18);
+    border-radius: 28px;
+    box-shadow: 0 20px 45px rgba(32,45,58,0.12);
+}
+
+.teacher-auth-card {
+    background: rgba(255,255,255,0.96);
+    padding: 34px;
+}
+
+.teacher-auth-preview {
+    background: linear-gradient(145deg, #203040 0%, #2f5268 100%);
+    color: #ffffff;
+    padding: 38px 34px;
+}
+
+.teacher-auth-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 26px;
+}
+
+.teacher-auth-heading h1 {
+    margin: 0;
+    color: #1f3c63;
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
+    font-weight: 800;
+}
+
+.teacher-auth-icon {
+    width: 58px;
+    height: 58px;
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 18px;
+    box-shadow: 0 10px 24px rgba(100,177,206,0.24);
+}
+
+.teacher-auth-kicker {
+    margin: 0 0 5px;
+    color: #64b1ce;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.teacher-auth-preview .teacher-auth-kicker {
+    color: #b9ddff;
+}
+
+.teacher-auth-preview h2 {
+    margin: 0 0 14px;
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.teacher-auth-preview p,
+.teacher-auth-preview li {
+    color: rgba(255,255,255,0.82);
+    line-height: 1.72;
+}
+
+.teacher-auth-preview ul {
+    display: grid;
+    gap: 10px;
+    margin: 22px 0 0;
+    padding-left: 20px;
+}
+
+.teacher-login-form {
+    display: grid;
+    gap: 16px;
+}
+
+.teacher-field {
+    display: grid;
+    gap: 7px;
+}
+
+.teacher-field label {
+    color: #1f3c63;
+    font-weight: 800;
+}
+
+.login-hint {
+    color: #627587;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.teacher-field input {
+    width: 100%;
+    min-height: 50px;
+    border: 1px solid #dbe7f0;
+    border-radius: 999px;
+    padding: 10px 16px;
+    color: #203040;
+    background: #ffffff;
+    outline: none;
+}
+
+.teacher-field input:focus {
+    border-color: #64b1ce;
+    box-shadow: 0 0 0 0.2rem rgba(100,177,206,0.16);
+}
+
+.teacher-login-submit {
+    min-height: 50px;
+    margin-top: 4px;
+}
+
+.btn-primary,
+.teacher-login-submit,
+.pdf-material-card .btn-primary {
+    background: #64b1ce;
+    border-color: #64b1ce;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible,
+.teacher-login-submit:hover,
+.teacher-login-submit:focus-visible,
+.pdf-material-card .btn-primary:hover,
+.pdf-material-card .btn-primary:focus-visible {
+    background: #1f3c63;
+    border-color: #1f3c63;
+    color: #ffffff;
+}
+
+.btn-primary:active,
+.btn-primary.active,
+.btn-primary.is-active,
+.teacher-login-submit:active,
+.teacher-login-submit.active,
+.teacher-login-submit.is-active,
+.pdf-material-card .btn-primary:active,
+.pdf-material-card .btn-primary.active,
+.pdf-material-card .btn-primary.is-active {
+    background: #d9eef8 !important;
+    border-color: #64b1ce !important;
+    color: #1f3c63 !important;
+}
+
+.forgot-password-button {
+    justify-self: start;
+    padding: 0;
+    text-align: left;
+}
+
+.teacher-login-status {
+    min-height: 24px;
+    margin: 2px 0 0;
+    color: #516273;
+    text-align: center;
+}
+
+.teacher-login-status.is-error {
+    color: #9b2c2c;
+}
+
+@media (max-width: 767.98px) {
+    .material-card.pdf-material-card {
+        flex-wrap: wrap;
+        row-gap: 10px;
+    }
+
+    .material-card.link-material-card {
+        flex-wrap: wrap;
+        row-gap: 10px;
+    }
+
+    .link-material-info {
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    .pdf-material-info {
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    .pdf-material-info .material-category {
+        flex-basis: auto;
+        max-width: none;
+        white-space: nowrap;
+    }
+
+    .pdf-material-info .material-title {
+        min-width: 0;
+        white-space: nowrap;
+    }
+
+    .pdf-material-info .material-description {
+        flex-basis: auto;
+        white-space: nowrap;
+    }
+
+    .pdf-material-card .material-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .link-material-info .material-category {
+        flex-basis: auto;
+        max-width: none;
+        white-space: nowrap;
+    }
+
+    .link-material-info .material-title {
+        min-width: 0;
+        white-space: nowrap;
+    }
+
+    .link-material-info .material-description {
+        flex-basis: auto;
+        white-space: nowrap;
+    }
+
+    .link-material-card .material-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .teacher-auth-page {
+        align-items: flex-start;
+        padding: 76px 0 34px;
+    }
+
+    .teacher-auth-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .teacher-auth-card,
+    .teacher-auth-preview {
+        border-radius: 22px;
+    }
+
+    .teacher-auth-card {
+        padding: 24px 18px;
+    }
+
+    .teacher-auth-preview {
+        padding: 28px 22px;
+    }
+}
+
+.teacher-library-page {
+    min-height: 100vh;
+    padding: 102px 0 56px;
+}
+
+.library-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.library-header .section-title {
+    margin-bottom: 6px;
+}
+
+.library-intro {
+    margin: 0;
+    color: #516273;
+}
+
+.library-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: #d9eef8;
+    color: #1f3c63;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.library-status,
+.admin-status {
+    min-height: 24px;
+    margin: 8px 0;
+    color: #516273;
+}
+
+.library-status.is-error,
+.admin-status.is-error {
+    color: #9b2c2c;
+}
+
+.library-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.75fr);
+    gap: 16px;
+    margin: 22px 0;
+    padding: 20px;
+    border: 1px solid rgba(100,177,206,0.18);
+    border-radius: 20px;
+    background: rgba(255,255,255,0.86);
+}
+
+.library-categories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 28px 0 26px;
+}
+
+.library-category-card {
+    min-height: 174px;
+    border: 1px solid rgba(100,177,206,0.16);
+    border-radius: 22px;
+    background: linear-gradient(145deg, #ffffff 0%, #f7fbfd 100%);
+    color: #1f3c63;
+    box-shadow: 0 14px 34px rgba(32,45,58,0.09);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.library-category-card:hover,
+.library-category-card.is-active {
+    transform: translateY(-5px);
+    border-color: #78bcd8;
+    background: linear-gradient(145deg, #ffffff 0%, #edf8fc 100%);
+    box-shadow: 0 20px 38px rgba(50,110,153,0.16);
+}
+
+.library-category-card.is-active {
+    background: linear-gradient(145deg, #ffffff 0%, #e8f5fb 100%);
+}
+
+.library-category-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px 18px;
+    text-align: center;
+}
+
+.library-category-icon {
+    width: 68px;
+    height: 68px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #326e99;
+    background: #e8f4fa;
+    border: 1px solid rgba(100,177,206,0.24);
+    border-radius: 20px;
+    box-shadow: 0 8px 18px rgba(100,177,206,0.12);
+}
+
+.library-category-icon svg {
+    width: 34px;
+    height: 34px;
+}
+
+.library-category-icon.numicon-logo {
+    color: #203040;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+}
+
+.library-category-name {
+    max-width: 220px;
+    margin-top: 2px;
+    font-size: 1.12rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.subcategory-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0 0 18px;
+    padding: 14px;
+    border: 1px solid rgba(100,177,206,0.18);
+    border-radius: 18px;
+    background: rgba(255,255,255,0.78);
+}
+
+.subcategory-button {
+    border: 1px solid #cfe2eb;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #326e99;
+    padding: 8px 13px;
+    font-weight: 800;
+}
+
+.subcategory-button.is-active {
+    border-color: #64b1ce;
+    background: #64b1ce;
+    color: #ffffff;
+}
+
+.grade-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: -8px 0 18px;
+    padding: 12px 14px;
+    border: 1px solid rgba(100,177,206,0.14);
+    border-radius: 16px;
+    background: rgba(232,245,251,0.72);
+}
+
+.youtube-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 14px;
+    background: #203040;
+}
+
+.teacher-field textarea,
+.teacher-field select {
+    width: 100%;
+    border: 1px solid #dbe7f0;
+    border-radius: 16px;
+    padding: 10px 14px;
+    color: #203040;
+    background: #ffffff;
+    outline: none;
+}
+
+.teacher-field textarea:focus,
+.teacher-field select:focus {
+    border-color: #64b1ce;
+    box-shadow: 0 0 0 0.2rem rgba(100,177,206,0.16);
+}
+
+.material-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.material-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 170px;
+    padding: 18px;
+    border: 1px solid rgba(100,177,206,0.2);
+    border-radius: 22px;
+    background: rgba(255,255,255,0.94);
+    box-shadow: 0 10px 25px rgba(32,45,58,0.07);
+}
+
+.material-card.pdf-material-card {
+    min-height: 76px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.pdf-material-info {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+
+.pdf-material-info .material-category {
+    flex: 0 0 auto;
+    max-width: none;
+    white-space: nowrap;
+}
+
+.pdf-material-info .material-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.05rem;
+    white-space: nowrap;
+}
+
+.pdf-material-info .material-description {
+    flex: 0 1 auto;
+    display: block;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pdf-material-card .material-actions {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    padding-top: 0;
+    margin-top: 0;
+    margin-left: auto;
+}
+
+.pdf-material-card .material-actions .btn {
+    padding: 7px 12px;
+    font-size: 0.88rem;
+}
+
+.material-card.link-material-card {
+    min-height: 76px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.link-material-info {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+
+.link-material-info .material-category {
+    flex: 0 0 auto;
+    max-width: none;
+    white-space: nowrap;
+}
+
+.link-material-info .material-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.05rem;
+    white-space: nowrap;
+}
+
+.link-material-info .material-description {
+    flex: 0 1 auto;
+    display: block;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.link-material-card .material-actions {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    padding-top: 0;
+    margin-top: 0;
+    margin-left: auto;
+}
+
+.material-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    align-self: flex-start;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #e8f5fb;
+    color: #326e99;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.category-icon {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.material-title {
+    margin: 15px 0 8px;
+    color: #1f3c63;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.material-description {
+    margin: 0 0 16px;
+    color: #516273;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.material-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+.material-actions .btn {
+    padding: 8px 14px;
+}
+
+.material-empty {
+    margin: 24px 0;
+    padding: 28px;
+    border: 1px dashed #b6d6e5;
+    border-radius: 20px;
+    color: #516273;
+    text-align: center;
+}
+
+.admin-tools {
+    margin-top: 44px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(100,177,206,0.25);
+}
+
+.admin-tools .admin-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+}
+
+.admin-tools .admin-panel {
+    padding: 16px;
+}
+
+.admin-tools .admin-form {
+    gap: 9px;
+}
+
+.admin-tools .teacher-field {
+    gap: 4px;
+}
+
+.admin-tools .teacher-field input,
+.admin-tools .teacher-field textarea,
+.admin-tools .teacher-field select {
+    min-height: 40px;
+    padding: 7px 11px;
+}
+
+.admin-tools .admin-heading {
+    margin-bottom: 12px;
+}
+
+.admin-heading {
+    margin-bottom: 20px;
+}
+
+.admin-heading h2 {
+    margin: 0 0 8px;
+    color: #1f3c63;
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.admin-heading > p:last-child,
+.admin-help {
+    color: #516273;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.8fr);
+    align-items: start;
+    gap: 18px;
+}
+
+.admin-side-panels {
+    display: grid;
+    gap: 18px;
+}
+
+.admin-panel {
+    padding: 24px;
+    border: 1px solid rgba(100,177,206,0.2);
+    border-radius: 22px;
+    background: rgba(255,255,255,0.94);
+    box-shadow: 0 10px 25px rgba(32,45,58,0.06);
+}
+
+.admin-panel h3 {
+    margin: 0 0 18px;
+    color: #1f3c63;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.admin-form {
+    display: grid;
+    gap: 14px;
+}
+
+.admin-form-actions,
+.category-form {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.category-form .teacher-field {
+    flex: 1 1 180px;
+}
+
+.category-form .icon-picker-field {
+    flex: 0 1 180px;
+}
+
+.category-list {
+    display: grid;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.category-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid #edf3f7;
+    color: #304255;
+}
+
+.credentials-table-wrap {
+    margin-top: 18px;
+    overflow-x: auto;
+}
+
+.credentials-card-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.credential-card {
+    border: 1px solid #dbe7f0;
+    border-radius: 14px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.credential-card-button {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    background: #f7fbfd;
+    color: #1f3c63;
+    font-weight: 800;
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.credential-card-button::after {
+    content: " +";
+    color: #64b1ce;
+}
+
+.credential-card-button.is-open::after {
+    content: " -";
+}
+
+.credential-card-details {
+    display: grid;
+    gap: 7px;
+    padding: 12px;
+}
+
+.credential-card-details[hidden] {
+    display: none;
+}
+
+.credential-card-details a {
+    color: #326e99;
+    overflow-wrap: anywhere;
+}
+
+.credential-card-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.credentials-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.credentials-table th,
+.credentials-table td {
+    padding: 10px 12px;
+    border: 1px solid #dbe7f0;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.credentials-table th {
+    background: #e8f5fb;
+    color: #1f3c63;
+    font-size: 0.88rem;
+}
+
+.credentials-table td:last-child,
+.credentials-table th:last-child {
+    width: 150px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.credentials-table-actions {
+    display: inline-flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.credentials-table-actions .btn {
+    padding: 5px 9px;
+    font-size: 0.78rem;
+}
+
+@media (min-width: 992px) {
+    .admin-tools .container,
+    .admin-tools {
+        max-width: none;
+    }
+
+    .admin-tools .admin-grid {
+        grid-template-columns: minmax(380px, 1.35fr) minmax(360px, 0.65fr);
+        align-items: start;
+    }
+
+    .admin-tools .admin-side-panels {
+        gap: 10px;
+    }
+}
+
+.credential-name-button {
+    border: 0;
+    background: transparent;
+    color: #1f3c63;
+    font-weight: 800;
+    padding: 0;
+    text-align: left;
+}
+
+.credential-name-button::after {
+    content: " +";
+    color: #64b1ce;
+}
+
+.credential-name-button.is-open::after {
+    content: " -";
+}
+
+.credential-details-row[hidden] {
+    display: none;
+}
+
+.credential-details-row td {
+    background: #f7fbfd;
+    white-space: normal;
+}
+
+.credential-details {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-left: 3px solid #64b1ce;
+    background: #f7fbfd;
+    line-height: 1.6;
+    white-space: normal;
+}
+
+.credential-details[hidden] {
+    display: none;
+}
+
+@media (max-width: 767.98px) {
+    .teacher-library-page {
+        padding: 82px 0 36px;
+    }
+
+    .library-header {
+        flex-direction: column;
+    }
+
+    .library-account {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .library-filters,
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-panel {
+        padding: 20px 16px;
+    }
+
+    .library-categories {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .library-category-card {
+        min-height: 150px;
+        padding: 18px 10px;
+    }
+
+    .library-category-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 17px;
+    }
+
+    .library-category-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+@media (max-width: 420px) {
+    .library-categories {
+        grid-template-columns: 1fr;
+    }
+}

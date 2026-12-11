@@ -1,3 +1,13 @@
+document.addEventListener('click', (event) => {
+  const button = event.target.closest ? event.target.closest('.btn-primary') : null;
+  if (!button) return;
+
+  document.querySelectorAll('.btn-primary.is-active').forEach((activeButton) => {
+    if (activeButton !== button) activeButton.classList.remove('is-active');
+  });
+  button.classList.add('is-active');
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   const placeholder = document.getElementById('navbar-placeholder');
   if (!placeholder) return;
@@ -24,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <li class="nav-item"><a class="nav-link" href="akcie.html">Akcie</a></li>
         <li class="nav-item"><a class="nav-link" href="#registracia" data-nav-registracia>Registrácia</a></li>
         <li class="nav-item"><a class="nav-link nav-donation-link" href="2-percenta.html" aria-label="2 % z dane" title="2 % z dane">2%</a></li>
+        <li class="nav-item"><a class="nav-link" href="kniznica.html">Knižnica</a></li>
         <li class="nav-item ms-lg-2"><a class="contact-btn" href="#kontakt" data-nav-kontakt>Kontakt</a></li>
       </ul>
     </div>

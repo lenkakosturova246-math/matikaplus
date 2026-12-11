@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Učiteľská knižnica | MATIKA+</title>
+<link rel="icon" type="image/svg+xml" href="favicon-circle.svg?v=2">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="site-common.css">
+<link rel="stylesheet" href="ucitelia.css?v=13">
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<main id="teacher-library" class="teacher-library-page">
+    <div class="container">
+        <header class="library-header">
+            <div>
+                <p class="teacher-auth-kicker">MATIKA+ · SÚKROMNÁ ZÓNA</p>
+                <h1 class="section-title">Knižnica materiálov</h1>
+                <p class="library-intro">Pracovné listy, pomôcky a odkazy pre učiteľov.</p>
+            </div>
+            <div class="library-account">
+                <span id="user-role"></span>
+                <button id="sign-out" class="btn btn-outline-dark" type="button" disabled>Odhlásiť sa</button>
+            </div>
+        </header>
+
+        <p id="library-status" class="library-status" role="status" aria-live="polite"></p>
+
+        <section id="library-categories" class="library-categories" aria-label="Kategórie"></section>
+        <section id="subcategory-panel" class="subcategory-panel" aria-label="Podkategórie" hidden></section>
+        <section id="grade-panel" class="grade-panel" aria-label="Ročníky" hidden></section>
+        <section id="material-list" class="material-grid" aria-live="polite"></section>
+        <p id="material-empty" class="material-empty" hidden></p>
+
+        <section id="admin-tools" class="admin-tools" hidden>
+            <div class="admin-heading">
+                <p class="teacher-auth-kicker">IBA PRE ADMINISTRÁTORA</p>
+                <h2>Správa knižnice</h2>
+                <p>Učiteľské účty môžu materiály iba prezerať a sťahovať.</p>
+            </div>
+            <p id="admin-status" class="admin-status" role="status" aria-live="polite"></p>
+
+            <div class="admin-grid">
+                <section class="admin-panel">
+                    <h3 id="resource-editor-title">Pridať materiál</h3>
+                    <form id="resource-form" class="admin-form" novalidate>
+                        <input type="hidden" name="id">
+                        <input type="hidden" name="existingPath">
+                        <label class="teacher-field">
+                            <span>Názov</span>
+                            <input name="title" type="text" maxlength="180" required>
+                        </label>
+                        <label class="teacher-field">
+                            <span>Popis</span>
+                            <textarea name="description" rows="3" maxlength="2000"></textarea>
+                        </label>
+                        <label class="teacher-field">
+                            <span>Kategória</span>
+                            <select id="resource-category" name="category">
+                                <option value="">Bez kategórie</option>
+                            </select>
+                        </label>
+                        <label class="teacher-field">
+                            <span>Podkategória</span>
+                            <select id="resource-subcategory" name="subcategory">
+                                <option value="">Bez podkategórie</option>
+                            </select>
+                        </label>
+                        <label class="teacher-field">
+                            <span>Ročník</span>
+                            <select id="resource-grade" name="grade">
+                                <option value="">Bez ročníka</option>
+                            </select>
+                        </label>
+                        <label class="teacher-field">
+                            <span>Typ materiálu</span>
+                            <select id="resource-type" name="type">
+                                <option value="subor">Súbor</option>
+                                <option value="odkaz">Odkaz</option>
+                                <option value="youtube">YouTube video</option>
+                            </select>
+                        </label>
+                        <label id="resource-file-field" class="teacher-field">
+                            <span>Súbor (PDF, Word, Excel, PowerPoint alebo obrázok)</span>
+                            <input name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp">
+                            <small class="login-hint">Odporúčaný limit pre jeden súbor: do 200 MB.</small>
+                        </label>
+                        <label id="resource-link-field" class="teacher-field" hidden>
+                            <span>Webová adresa</span>
+                            <input name="link" type="url" inputmode="url" placeholder="https://">
+                        </label>
+                        <label id="resource-youtube-field" class="teacher-field" hidden>
+                            <span>YouTube odkaz</span>
+                            <input name="youtube" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=...">
+                        </label>
+                        <div class="admin-form-actions">
+                            <button id="resource-submit" class="btn btn-primary" type="submit">Uložiť materiál</button>
+                            <button id="resource-cancel" class="btn btn-outline-dark" type="button" hidden>Zrušiť úpravu</button>
+                        </div>
+                    </form>
+                </section>
+
+                <div class="admin-side-panels">
+                    <section class="admin-panel" id="credentials-panel">
+                        <h3>Prístupové údaje a heslá</h3>
+                        <form id="credentials-form" class="admin-form">
+                            <input type="hidden" name="id">
+                            <label class="teacher-field">
+                                <span>Názov</span>
+                                <input name="title" type="text" maxlength="180" required>
+                            </label>
+                            <label class="teacher-field">
+                                <span>Odkaz</span>
+                                <input name="link" type="url" maxlength="500" placeholder="https://">
+                            </label>
+                            <label class="teacher-field">
+                                <span>Meno</span>
+                                <input name="username" type="text" maxlength="180" required>
+                            </label>
+                            <label class="teacher-field">
+                                <span>Heslo</span>
+                                <input name="password" type="text" maxlength="180" required>
+                            </label>
+                            <div class="admin-form-actions">
+                                <button id="credentials-submit" class="btn btn-primary" type="submit">Pridať údaje</button>
+                                <button id="credentials-cancel" class="btn btn-outline-dark" type="button" hidden>Zrušiť úpravu</button>
+                            </div>
+                        </form>
+                        <p id="credentials-status" class="admin-status" role="status" aria-live="polite"></p>
+                        <div id="credentials-card-list" class="credentials-card-list"></div>
+                    </section>
+
+                    <section class="admin-panel">
+                        <h3>Spoločné prihlasovanie učiteľov</h3>
+                        <p class="admin-help">Nastav meno a nové heslo, ktoré budú používať všetci učitelia. Heslo sa uloží cez Supabase Auth.</p>
+                        <form id="teacher-account-form" class="admin-form">
+                            <label class="teacher-field">
+                                <span>Prihlasovacie meno</span>
+                                <input name="name" type="text" maxlength="64" value="ucitel" autocomplete="off" required>
+                            </label>
+                            <label class="teacher-field">
+                                <span>Nové spoločné heslo (min. 12 znakov)</span>
+                                <input name="password" type="password" minlength="12" autocomplete="new-password" required>
+                            </label>
+                            <button class="btn btn-primary" type="submit">Uložiť údaje učiteľov</button>
+                        </form>
+                        <p id="teacher-account-status" class="admin-status" role="status" aria-live="polite"></p>
+                    </section>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="navbar-loader.js?v=6"></script>
+<script src="supabase-config.js?v=1"></script>
+<script src="ucitelia.js?v=21"></script>
+</body>
+</html>
