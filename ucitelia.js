@@ -62,8 +62,31 @@
             throw new Error('Pripojenie ešte nie je nakonfigurované. Doplňte publishable/anon kľúč do súboru supabase-config.js.');
         }
 
-        return window.supabase.createClient(config.url, key);
+        return window.supabase.createClient(config.url, key, {
+            auth: {
+                persistSession: true,
+                storage: window.sessionStorage,
+                storageKey: 'matika-auth-session',
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+            }
+        });
     }
+
+    window.addEventListener('pagehide', () => {
+        if (sessionStorage.getItem('matika-auth-navigation') === '1') {
+            sessionStorage.removeItem('matika-auth-navigation');
+            return;
+        }
+        try {
+            const client = createClient();
+            client.auth.signOut({ scope: 'local' }).catch(() => {});
+        } catch {
+            // Relácia môže skončiť aj bez dostupného klienta.
+        }
+        sessionStorage.removeItem('matika-auth-session');
+        sessionStorage.removeItem('matika-is-admin');
+    });
 
     function setStatus(element, message, isError) {
         if (!element) return;
@@ -163,6 +186,7 @@
         return '📄';
     }
 
+
     function getCategoryIconSvg(category) {
         const name = (category || '').toLocaleLowerCase('sk');
         let path = '';
@@ -256,6 +280,7 @@
                         }
                         sessionStorage.setItem('matika-is-admin', '1');
                         setStatus(status, 'Prihlásenie bolo úspešné.', false);
+                        sessionStorage.setItem('matika-auth-navigation', '1');
                         window.location.assign('ucitelia.html');
                         return;
                     }
@@ -276,6 +301,7 @@
                     }
                     sessionStorage.removeItem('matika-is-admin');
                     setStatus(status, 'Prihlásenie bolo úspešné.', false);
+                    sessionStorage.setItem('matika-auth-navigation', '1');
                     window.location.assign('ucitelia.html');
                 } catch (error) {
                     setStatus(status, getErrorMessage(error, 'Prihlásenie sa nepodarilo.'), true);
@@ -359,6 +385,7 @@
     async function initLibrary() {
         const root = document.getElementById('teacher-library');
         if (!root) return;
+        sessionStorage.removeItem('matika-auth-navigation');
 
         const status = document.getElementById('library-status');
         const signOutButton = document.getElementById('sign-out');
@@ -374,6 +401,7 @@
         let activeCategory = '';
         let activeSubcategory = '';
         let activeGrade = '';
+        let supportsCoverColumn = true;
 
         try {
             client = createClient();
@@ -453,14 +481,23 @@
             renderCategoryOptions();
             renderLibraryCategories();
 
-            const { data: materialRows, error: materialError } = await client
+            let materialQuery = await client
                 .from('materialy')
-                .select('id,nazov,popis,kategoria,typ,subor_path,odkaz,vytvorene')
+                .select('id,nazov,popis,kategoria,typ,subor_path,titulna_path,odkaz,vytvorene')
                 .order('vytvorene', { ascending: false });
-            if (materialError) throw materialError;
-            materials = materialRows || [];
+            if (materialQuery.error) {
+                supportsCoverColumn = false;
+                materialQuery = await client
+                    .from('materialy')
+                    .select('id,nazov,popis,kategoria,typ,subor_path,odkaz,vytvorene')
+                    .order('vytvorene', { ascending: false });
+            }
+            if (materialQuery.error) throw materialQuery.error;
+            materials = materialQuery.data || [];
             renderMaterials();
             renderCredentialsTable();
+            renderAdminMaterialList();
+            renderAdminMaterialList();
 
             if (searchInput) searchInput.addEventListener('input', renderMaterials);
             if (categoryFilter) {
@@ -475,6 +512,7 @@
                 });
             }
             document.getElementById('resource-category').addEventListener('change', updateResourceSubcategories);
+            document.getElementById('resource-category').addEventListener('change', updateResourceCoverField);
             document.getElementById('resource-type').addEventListener('change', updateResourceFields);
             document.getElementById('resource-form').addEventListener('submit', saveMaterial);
             document.getElementById('resource-cancel').addEventListener('click', resetResourceForm);
@@ -625,8 +663,9 @@
         function renderMaterials() {
             const query = searchInput ? searchInput.value.trim().toLocaleLowerCase('sk') : '';
             const selectedCategory = categoryFilter ? categoryFilter.value : activeCategory;
-            list.classList.toggle('textbooks-grid',
+            list.classList.toggle('cover-grid',
                 selectedCategory === 'Učebnice a pracovné zošity'
+                || selectedCategory === 'Metodické materiály'
             );
             if (!selectedCategory) {
                 list.replaceChildren();
@@ -668,11 +707,48 @@
                     && (material.kategoria || '').startsWith('Užitočné odkazy');
 
                 if (material.typ === 'subor' && getExtension(material.subor_path || '') === 'pdf') {
-                    const pdfInfo = document.createElement('div');
-                    pdfInfo.className = 'pdf-material-info';
-                    pdfInfo.append(categoryLabel, title);
-                    if (description) pdfInfo.appendChild(description);
-                    card.appendChild(pdfInfo);
+                    const coverCategory = (material.kategoria || '').startsWith('Učebnice a pracovné zošity')
+                        || (material.kategoria || '').startsWith('Metodické materiály');
+                    if (coverCategory) {
+                        card.classList.add('cover-material-card');
+                        const cover = document.createElement('div');
+                        cover.className = 'cover-material-image';
+                        if (material.titulna_path) {
+                            client.storage.from(storageBucket).createSignedUrl(material.titulna_path, 300)
+                                .then(({ data, error }) => {
+                                    if (!error && data?.signedUrl) {
+                                        const image = document.createElement('img');
+                                        image.src = data.signedUrl;
+                                        image.alt = material.nazov || 'Titulná strana';
+                                        image.loading = 'lazy';
+                                        image.onerror = () => {
+                                            const publicUrl = client.storage.from(storageBucket).getPublicUrl(material.titulna_path).data.publicUrl;
+                                            if (publicUrl && image.src !== publicUrl) image.src = publicUrl;
+                                        };
+                                        cover.replaceChildren(image);
+                                    }
+                                });
+                        } else {
+                            cover.setAttribute('aria-label', 'Titulný obrázok nie je priradený');
+                        }
+                        card.appendChild(cover);
+                        const coverTitle = document.createElement('h3');
+                        coverTitle.className = 'cover-material-title';
+                        coverTitle.textContent = material.nazov || '';
+                        card.appendChild(coverTitle);
+                        if (description) {
+                            const coverDescription = document.createElement('p');
+                            coverDescription.className = 'cover-material-description';
+                            coverDescription.textContent = material.popis || '';
+                            card.appendChild(coverDescription);
+                        }
+                    } else {
+                        const pdfInfo = document.createElement('div');
+                        pdfInfo.className = 'pdf-material-info';
+                        pdfInfo.append(categoryLabel, title);
+                        if (description) pdfInfo.appendChild(description);
+                        card.appendChild(pdfInfo);
+                    }
                 } else if (isUsefulLink) {
                     const linkInfo = document.createElement('div');
                     linkInfo.className = 'link-material-info';
@@ -704,9 +780,8 @@
                     && getExtension(material.subor_path || '') === 'pdf';
 
                 if (isPdf) {
-                    card.classList.add('pdf-material-card');
-                    if ((material.kategoria || '').startsWith('Učebnice a pracovné zošity')) {
-                        card.classList.add('textbook-material-card');
+                    if (!card.classList.contains('cover-material-card')) {
+                        card.classList.add('pdf-material-card');
                     }
                     const viewButton = document.createElement('button');
                     viewButton.type = 'button';
@@ -740,6 +815,7 @@
                     editButton.type = 'button';
                     editButton.className = 'btn btn-outline-dark';
                     editButton.textContent = 'Upraviť';
+                    editButton.setAttribute('aria-label', `Upraviť materiál ${material.nazov || ''}`);
                     editButton.addEventListener('click', () => editMaterial(material));
                     actions.appendChild(editButton);
 
@@ -747,6 +823,7 @@
                     deleteButton.type = 'button';
                     deleteButton.className = 'btn btn-outline-danger';
                     deleteButton.textContent = 'Vymazať';
+                    deleteButton.setAttribute('aria-label', `Vymazať materiál ${material.nazov || ''}`);
                     deleteButton.addEventListener('click', () => deleteMaterial(material));
                     actions.appendChild(deleteButton);
                 }
@@ -813,12 +890,14 @@
         async function saveMaterial(event) {
             event.preventDefault();
             const form = event.currentTarget;
-            const statusElement = document.getElementById('admin-status');
+            const statusElement = document.getElementById('resource-status');
             const submit = document.getElementById('resource-submit');
             const id = form.elements.id.value;
             const type = form.elements.type.value;
             const file = form.elements.file.files[0];
             const oldPath = form.elements.existingPath.value;
+            const coverFile = form.elements.cover.files[0];
+            const oldCoverPath = form.elements.existingCoverPath.value;
             const mainCategory = form.elements.category.value || '';
             const subcategory = form.elements.subcategory ? form.elements.subcategory.value : '';
             const grade = form.elements.grade ? form.elements.grade.value : '';
@@ -834,6 +913,7 @@
                 odkaz: null,
                 subor_path: null
             };
+            if (supportsCoverColumn) values.titulna_path = oldCoverPath || null;
 
             if (!values.nazov) {
                 setStatus(statusElement, 'Zadaj názov materiálu.', true);
@@ -862,10 +942,22 @@
                 setStatus(statusElement, 'Súbor je väčší než 200 MB. Nahraj menší súbor.', true);
                 return;
             }
+            if (coverFile) {
+                const coverExtension = getExtension(coverFile.name);
+                if (!new Set(['png', 'jpg', 'jpeg', 'webp']).has(coverExtension)) {
+                    setStatus(statusElement, 'Titulný obrázok môže byť PNG, JPG alebo WebP.', true);
+                    return;
+                }
+                if (coverFile.size > 20 * 1024 * 1024) {
+                    setStatus(statusElement, 'Titulný obrázok je väčší než 20 MB.', true);
+                    return;
+                }
+            }
 
             submit.disabled = true;
             setStatus(statusElement, 'Ukladám materiál…', false);
             let uploadedPath = '';
+            let uploadedCoverPath = '';
             let cleanupWarning = '';
             try {
                 if (type === 'subor') {
@@ -877,6 +969,14 @@
                             .upload(uploadedPath, file, { upsert: false, contentType: file.type || undefined });
                         if (uploadError) throw uploadError;
                         values.subor_path = uploadedPath;
+                    }
+                    if (coverFile && supportsCoverColumn) {
+                        uploadedCoverPath = `cover-${crypto.randomUUID()}-${normalizeFilename(coverFile.name)}`;
+                        const { error: coverUploadError } = await client.storage
+                            .from(storageBucket)
+                            .upload(uploadedCoverPath, coverFile, { upsert: false, contentType: coverFile.type || undefined });
+                        if (coverUploadError) throw coverUploadError;
+                        values.titulna_path = uploadedCoverPath;
                     }
                 }
 
@@ -893,6 +993,12 @@
                             cleanupWarning = ` Nahraný súbor sa nepodarilo odstrániť: ${cleanupError.message}`;
                         }
                     }
+                    if (uploadedCoverPath) {
+                        const { error: cleanupCoverError } = await client.storage.from(storageBucket).remove([uploadedCoverPath]);
+                        if (cleanupCoverError) {
+                            cleanupWarning = `${cleanupWarning} Nahraný titulný obrázok sa nepodarilo odstrániť: ${cleanupCoverError.message}`;
+                        }
+                    }
                     if (cleanupWarning) throw new Error(`${result.error.message}${cleanupWarning}`);
                     throw result.error;
                 }
@@ -900,6 +1006,10 @@
                 if (id && oldPath && oldPath !== values.subor_path) {
                     const { error: removeError } = await client.storage.from(storageBucket).remove([oldPath]);
                     if (removeError) cleanupWarning = `Materiál je uložený, ale starý súbor sa nepodarilo odstrániť: ${removeError.message}`;
+                }
+                if (id && oldCoverPath && oldCoverPath !== values.titulna_path) {
+                    const { error: removeCoverError } = await client.storage.from(storageBucket).remove([oldCoverPath]);
+                    if (removeCoverError) cleanupWarning = `${cleanupWarning} Starý titulný obrázok sa nepodarilo odstrániť: ${removeCoverError.message}`.trim();
                 }
                 resetResourceForm();
                 await refreshMaterials();
@@ -924,6 +1034,7 @@
             form.elements.link.value = material.odkaz || '';
             form.elements.youtube.value = material.typ === 'youtube' ? material.odkaz || '' : '';
             form.elements.existingPath.value = material.subor_path || '';
+            form.elements.existingCoverPath.value = material.titulna_path || '';
             document.getElementById('resource-editor-title').textContent = 'Upraviť materiál';
             document.getElementById('resource-cancel').hidden = false;
             updateResourceFields();
@@ -935,6 +1046,7 @@
             form.reset();
             form.elements.id.value = '';
             form.elements.existingPath.value = '';
+            form.elements.existingCoverPath.value = '';
             document.getElementById('resource-editor-title').textContent = 'Pridať materiál';
             document.getElementById('resource-cancel').hidden = true;
             updateResourceFields();
@@ -945,7 +1057,15 @@
             document.getElementById('resource-file-field').hidden = type !== 'subor';
             document.getElementById('resource-link-field').hidden = type !== 'odkaz';
             document.getElementById('resource-youtube-field').hidden = type !== 'youtube';
+            updateResourceCoverField();
             updateResourceSubcategories();
+        }
+
+        function updateResourceCoverField() {
+            const coverField = document.getElementById('resource-cover-field');
+            const mainCategory = document.getElementById('resource-category').value;
+            coverField.hidden = !supportsCoverColumn
+                || !['Učebnice a pracovné zošity', 'Metodické materiály'].includes(mainCategory);
         }
 
         function updateResourceSubcategories(selectedSubcategory) {
@@ -978,6 +1098,77 @@
                 gradeSelect.add(new Option(grade.nazov, grade.nazov));
             });
             gradeSelect.value = selectedGrade || '';
+        }
+
+        function renderAdminMaterialList() {
+            if (!document.getElementById('admin-material-list')) return;
+            const list = document.getElementById('admin-material-list');
+            list.replaceChildren();
+
+            const categoryNames = [
+                'Pracovné listy',
+                'Metodické materiály',
+                'Učebnice a pracovné zošity',
+                'Hry a aktivity',
+                'Užitočné odkazy'
+            ];
+            const grouped = new Map();
+            materials.forEach((material) => {
+                const category = (material.kategoria || 'Bez kategórie').split(' / ')[0];
+                if (category === 'Prístupové údaje a heslá') return;
+                if (!grouped.has(category)) grouped.set(category, []);
+                grouped.get(category).push(material);
+            });
+            const orderedCategories = [
+                ...categoryNames.filter((category) => grouped.has(category)),
+                ...[...grouped.keys()].filter((category) => !categoryNames.includes(category))
+            ];
+
+            orderedCategories.forEach((category) => {
+                const section = document.createElement('section');
+                section.className = 'admin-material-category';
+                const heading = document.createElement('h4');
+                heading.textContent = category;
+                const rows = document.createElement('div');
+                rows.className = 'admin-material-category-list';
+                grouped.get(category).forEach((material) => {
+                const row = document.createElement('div');
+                row.className = 'admin-material-row';
+                row.dataset.materialId = material.id;
+                const name = document.createElement('div');
+                name.className = 'admin-material-name';
+                const title = document.createElement('strong');
+                title.textContent = material.nazov || 'Bez názvu';
+                const meta = document.createElement('small');
+                meta.textContent = `${material.kategoria || 'Bez kategórie'} · ${material.typ === 'youtube' ? 'YouTube' : material.typ === 'odkaz' ? 'Odkaz' : 'Súbor'}`;
+                name.append(title, meta);
+
+                const actions = document.createElement('div');
+                actions.className = 'admin-material-actions';
+                const editButton = document.createElement('button');
+                editButton.type = 'button';
+                editButton.className = 'btn btn-outline-dark';
+                editButton.textContent = 'Upraviť';
+                editButton.addEventListener('click', () => editMaterial(material));
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'btn btn-outline-danger';
+                deleteButton.textContent = 'Vymazať';
+                deleteButton.addEventListener('click', () => deleteMaterial(material));
+                actions.append(editButton, deleteButton);
+                row.append(name, actions);
+                    rows.appendChild(row);
+                });
+                section.append(heading, rows);
+                list.appendChild(section);
+            });
+
+            if (!materials.length) {
+                const empty = document.createElement('p');
+                empty.className = 'admin-help';
+                empty.textContent = 'Zatiaľ nie sú pridané žiadne materiály.';
+                list.appendChild(empty);
+            }
         }
 
         function getCredentialRows() {
@@ -1178,12 +1369,19 @@
         }
 
         async function refreshMaterials() {
-            const { data, error } = await client
+            let materialQuery = await client
                 .from('materialy')
-                .select('id,nazov,popis,kategoria,typ,subor_path,odkaz,vytvorene')
+                .select('id,nazov,popis,kategoria,typ,subor_path,titulna_path,odkaz,vytvorene')
                 .order('vytvorene', { ascending: false });
-            if (error) throw error;
-            materials = data || [];
+            if (materialQuery.error) {
+                supportsCoverColumn = false;
+                materialQuery = await client
+                    .from('materialy')
+                    .select('id,nazov,popis,kategoria,typ,subor_path,odkaz,vytvorene')
+                    .order('vytvorene', { ascending: false });
+            }
+            if (materialQuery.error) throw materialQuery.error;
+            materials = materialQuery.data || [];
             renderMaterials();
             renderCredentialsTable();
         }
@@ -1193,12 +1391,21 @@
             const statusElement = document.getElementById('admin-status');
             setStatus(statusElement, 'Mažem materiál…', false);
             try {
+                document.querySelectorAll('.admin-material-row').forEach((row) => {
+                    if (row.dataset.materialId === material.id) row.remove();
+                });
                 const { error } = await client.from('materialy').delete().eq('id', material.id);
                 if (error) throw error;
                 if (material.subor_path) {
                     const { error: removeError } = await client.storage.from(storageBucket).remove([material.subor_path]);
                     if (removeError) {
                         setStatus(statusElement, `Záznam bol vymazaný, ale súbor v Storage zostal: ${removeError.message}`, true);
+                    }
+                }
+                if (material.titulna_path) {
+                    const { error: removeCoverError } = await client.storage.from(storageBucket).remove([material.titulna_path]);
+                    if (removeCoverError) {
+                        setStatus(statusElement, `Záznam bol vymazaný, ale titulný obrázok zostal: ${removeCoverError.message}`, true);
                     }
                 }
                 await refreshMaterials();
