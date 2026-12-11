@@ -88,10 +88,26 @@
     }
 
     function normalizeFilename(name) {
-        return name
-            .replace(/[\u0000-\u001F\u007F\\/:*?"<>|]/g, '-')
-            .replace(/\s+/g, '-')
-            .replace(/^-+|-+$/g, '') || 'subor';
+        const normalized = name.normalize('NFKD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[àáäâãåæ]/gi, 'a')
+            .replace(/[čć]/gi, 'c')
+            .replace(/[ď]/gi, 'd')
+            .replace(/[éěëê]/gi, 'e')
+            .replace(/[íïî]/gi, 'i')
+            .replace(/[ľĺ]/gi, 'l')
+            .replace(/[ňń]/gi, 'n')
+            .replace(/[óöôő]/gi, 'o')
+            .replace(/[ř]/gi, 'r')
+            .replace(/[š]/gi, 's')
+            .replace(/[ť]/gi, 't')
+            .replace(/[úůüûű]/gi, 'u')
+            .replace(/[ýÿ]/gi, 'y')
+            .replace(/[ž]/gi, 'z')
+            .replace(/[^A-Za-z0-9._-]+/g, '-')
+            .replace(/-{2,}/g, '-')
+            .replace(/^[.-]+|[.-]+$/g, '') || 'subor';
+        return normalized.slice(0, 180);
     }
 
     function normalizeName(name) {
@@ -107,11 +123,12 @@
         const pathName = (material.subor_path || '').split('/').pop() || '';
         const uuidAndFilename = pathName.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-(.+)$/i);
         const filename = uuidAndFilename ? uuidAndFilename[1] : pathName;
-
-        if (filename) return filename;
-
-        const title = (material.nazov || 'material').replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-').trim();
-        return `${title}.pdf`;
+        const extension = getExtension(filename || pathName) || 'pdf';
+        const title = (material.nazov || 'material').trim().replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-');
+        const titleWithExtension = title.toLowerCase().endsWith(`.${extension}`)
+            ? title
+            : `${title}.${extension}`;
+        return titleWithExtension;
     }
 
     function getYouTubeVideoId(urlValue) {
