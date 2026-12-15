@@ -77,8 +77,7 @@ body {
 }
 
 .btn-primary:active,
-.btn-primary.active,
-.btn-primary.is-active {
+.btn-primary.active {
     background: #d9eef8 !important;
     border-color: #64b1ce !important;
     color: #1f3c63 !important;

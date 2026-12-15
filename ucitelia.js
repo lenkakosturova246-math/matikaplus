@@ -1,15 +1,6 @@
 (() => {
     const config = window.MATIKAPLUS_SUPABASE;
     const storageBucket = 'dam tam matikaplus-materialy';
-    document.addEventListener('click', (event) => {
-        const button = event.target.closest('.btn-primary');
-        if (!button) return;
-
-        document.querySelectorAll('.btn-primary.is-active').forEach((activeButton) => {
-            if (activeButton !== button) activeButton.classList.remove('is-active');
-        });
-        button.classList.add('is-active');
-    });
     const defaultCategories = [
         { id: null, nazov: 'Pracovné listy', ikona: '📄', nadradena: null, poradie: 10 },
         { id: null, nazov: 'Mathematík', ikona: '🧮', nadradena: 'Pracovné listy', poradie: 11 },
@@ -28,6 +19,9 @@
         { id: null, nazov: 'Math+', ikona: '➕', nadradena: 'Učebnice a pracovné zošity', poradie: 33 },
         { id: null, nazov: 'Doučovanie', ikona: '✏️', nadradena: 'Učebnice a pracovné zošity', poradie: 34 },
         { id: null, nazov: 'Hry a aktivity', ikona: '🎮', nadradena: null, poradie: 40 },
+        { id: null, nazov: 'Kartičkové hry', ikona: '🃏', nadradena: 'Hry a aktivity', poradie: 41 },
+        { id: null, nazov: 'Hry týždňa', ikona: '📅', nadradena: 'Hry a aktivity', poradie: 42 },
+        { id: null, nazov: 'Ostatné', ikona: '🎲', nadradena: 'Hry a aktivity', poradie: 43 },
         { id: null, nazov: 'Prístupové údaje a heslá', ikona: '🔑', nadradena: null, poradie: 50 },
         { id: null, nazov: 'Užitočné odkazy', ikona: '🔗', nadradena: null, poradie: 60 }
     ];
@@ -413,6 +407,15 @@
             }
 
             signOutButton.disabled = false;
+            const libraryJumpButton = document.getElementById('library-jump');
+            if (libraryJumpButton) {
+                libraryJumpButton.addEventListener('click', () => {
+                    const target = document.getElementById('library-title-section');
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            }
             signOutButton.addEventListener('click', async () => {
                 signOutButton.disabled = true;
                 const { error } = await client.auth.signOut({ scope: 'local' });
@@ -464,6 +467,7 @@
                 document.getElementById('subcategory-panel').hidden = true;
                 document.getElementById('grade-panel').hidden = true;
             }
+            await initSchedule();
 
             const { data: categoryRows, error: categoryError } = await client
                 .from('kategorie')
@@ -663,6 +667,9 @@
         function renderMaterials() {
             const query = searchInput ? searchInput.value.trim().toLocaleLowerCase('sk') : '';
             const selectedCategory = categoryFilter ? categoryFilter.value : activeCategory;
+            list.classList.toggle('games-grid',
+                selectedCategory === 'Hry a aktivity'
+            );
             list.classList.toggle('cover-grid',
                 selectedCategory === 'Učebnice a pracovné zošity'
                 || selectedCategory === 'Metodické materiály'
@@ -706,10 +713,40 @@
                 const isUsefulLink = material.typ === 'odkaz'
                     && (material.kategoria || '').startsWith('Užitočné odkazy');
 
-                if (material.typ === 'subor' && getExtension(material.subor_path || '') === 'pdf') {
+                const isGameFile = material.typ === 'subor'
+                    && (material.kategoria || '').startsWith('Hry a aktivity');
+                if (material.typ === 'subor' && (getExtension(material.subor_path || '') === 'pdf' || isGameFile)) {
                     const coverCategory = (material.kategoria || '').startsWith('Učebnice a pracovné zošity')
                         || (material.kategoria || '').startsWith('Metodické materiály');
-                    if (coverCategory) {
+                    const gameCategory = (material.kategoria || '').startsWith('Hry a aktivity');
+                    if (gameCategory) {
+                        card.classList.add('game-material-card');
+                        const gameBackground = document.createElement('div');
+                        gameBackground.className = 'game-material-background';
+                        card.appendChild(gameBackground);
+                        if (material.titulna_path) {
+                            client.storage.from(storageBucket).createSignedUrl(material.titulna_path, 300)
+                                .then(({ data, error }) => {
+                                    if (!error && data?.signedUrl) {
+                                        const image = document.createElement('img');
+                                        image.src = data.signedUrl;
+                                        image.alt = '';
+                                        image.loading = 'lazy';
+                                        gameBackground.replaceChildren(image);
+                                    }
+                                });
+                        } else {
+                            card.classList.add('has-no-game-cover');
+                        }
+                        const gameTitle = document.createElement('h3');
+                        gameTitle.className = 'game-material-title';
+                        gameTitle.textContent = material.nazov || '';
+                        card.appendChild(gameTitle);
+                        if (description) {
+                            description.className = 'game-material-description';
+                            card.appendChild(description);
+                        }
+                    } else if (coverCategory) {
                         card.classList.add('cover-material-card');
                         const cover = document.createElement('div');
                         cover.className = 'cover-material-image';
@@ -778,24 +815,42 @@
                 actions.className = 'material-actions';
                 const isPdf = material.typ === 'subor'
                     && getExtension(material.subor_path || '') === 'pdf';
+                const isFile = material.typ === 'subor' && Boolean(material.subor_path);
 
-                if (isPdf) {
-                    if (!card.classList.contains('cover-material-card')) {
+                if (isFile) {
+                    if (!card.classList.contains('cover-material-card')
+                        && !card.classList.contains('game-material-card')) {
                         card.classList.add('pdf-material-card');
                     }
-                    const viewButton = document.createElement('button');
-                    viewButton.type = 'button';
-                    viewButton.className = 'btn btn-primary';
-                    viewButton.textContent = 'Zobraziť';
-                    viewButton.addEventListener('click', () => openMaterial(material, 'view'));
-                    actions.appendChild(viewButton);
+                    if (card.classList.contains('game-material-card')) {
+                        const viewButton = document.createElement('button');
+                        viewButton.type = 'button';
+                        viewButton.className = 'btn btn-primary';
+                        viewButton.textContent = 'Zobraziť';
+                        viewButton.addEventListener('click', () => openMaterial(material, 'view'));
+                        actions.appendChild(viewButton);
 
-                    const downloadButton = document.createElement('button');
-                    downloadButton.type = 'button';
-                    downloadButton.className = 'btn btn-primary';
-                    downloadButton.textContent = 'Stiahnuť';
-                    downloadButton.addEventListener('click', () => openMaterial(material, 'download'));
-                    actions.appendChild(downloadButton);
+                        const downloadButton = document.createElement('button');
+                        downloadButton.type = 'button';
+                        downloadButton.className = 'btn btn-primary';
+                        downloadButton.textContent = 'Stiahnuť';
+                        downloadButton.addEventListener('click', () => openMaterial(material, 'download'));
+                        actions.appendChild(downloadButton);
+                    } else {
+                        const viewButton = document.createElement('button');
+                        viewButton.type = 'button';
+                        viewButton.className = 'btn btn-primary';
+                        viewButton.textContent = 'Zobraziť';
+                        viewButton.addEventListener('click', () => openMaterial(material, 'view'));
+                        actions.appendChild(viewButton);
+
+                        const downloadButton = document.createElement('button');
+                        downloadButton.type = 'button';
+                        downloadButton.className = 'btn btn-primary';
+                        downloadButton.textContent = 'Stiahnuť';
+                        downloadButton.addEventListener('click', () => openMaterial(material, 'download'));
+                        actions.appendChild(downloadButton);
+                    }
                 } else {
                     if (material.typ === 'odkaz' && (material.kategoria || '').startsWith('Užitočné odkazy')) {
                         card.classList.add('link-material-card');
@@ -1065,7 +1120,7 @@
             const coverField = document.getElementById('resource-cover-field');
             const mainCategory = document.getElementById('resource-category').value;
             coverField.hidden = !supportsCoverColumn
-                || !['Učebnice a pracovné zošity', 'Metodické materiály'].includes(mainCategory);
+                || !['Učebnice a pracovné zošity', 'Metodické materiály', 'Hry a aktivity'].includes(mainCategory);
         }
 
         function updateResourceSubcategories(selectedSubcategory) {
@@ -1366,6 +1421,262 @@
             } catch (error) {
                 setStatus(statusElement, getErrorMessage(error, 'Údaje sa nepodarilo vymazať.'), true);
             }
+        }
+
+        async function initSchedule() {
+            const section = document.getElementById('schedule-section');
+            const tableWrap = document.getElementById('schedule-table-wrap');
+            const scrollHint = document.getElementById('schedule-scroll-hint');
+            const adminWrap = document.getElementById('schedule-admin-wrap');
+            const yearInput = document.getElementById('schedule-year');
+            const saveButton = document.getElementById('schedule-save');
+            const addRowButton = document.getElementById('schedule-add-row');
+            const status = document.getElementById('schedule-status');
+            const studentsDialog = document.getElementById('schedule-students-dialog');
+            const studentsCourse = document.getElementById('schedule-students-course');
+            const studentsList = document.getElementById('schedule-students-list');
+            const days = ['PON', 'UTO', 'STR', 'ŠTV', 'PIA', 'SOB', 'NED'];
+            const times = ['8:30 - 10:30', '9:30 - 10:30', '14:00 - 14:45', '16:30 - 17:30', '17:40 - 18:40', '19:15 - 20:15'];
+            const scheduleSlots = days.flatMap((day, dayIndex) =>
+                (dayIndex < 5 ? ['Malá trieda', 'Veľká trieda'] : ['']).map((className) => ({
+                    day,
+                    dayIndex,
+                    className
+                }))
+            );
+            const createBlankCell = () => ({ course: '', names: '', teachers: '' });
+            const createBlankCells = () => scheduleSlots.map(() => createBlankCell());
+            const createBlankSchedule = () => ({
+                year: '2026/2027',
+                rows: times.map((time) => ({
+                    time,
+                    cells: createBlankCells()
+                }))
+            });
+            function normalizeSchedule(scheduleData) {
+                const rows = Array.isArray(scheduleData.rows) ? scheduleData.rows : createBlankSchedule().rows;
+                return {
+                    ...scheduleData,
+                    rows: rows.map((row) => {
+                        const cells = Array.isArray(row.cells) ? row.cells : [];
+                        const normalizedCells = cells.length === days.length
+                            ? cells.flatMap((cell, dayIndex) => dayIndex < 5 ? [cell, createBlankCell()] : [cell])
+                            : scheduleSlots.map((_, slotIndex) => cells[slotIndex] || createBlankCell());
+                        return { ...row, cells: normalizedCells };
+                    })
+                };
+            }
+            let schedule = createBlankSchedule();
+
+            try {
+                const { data, error } = await client
+                    .from('rozvrh')
+                    .select('skolsky_rok,data')
+                    .eq('id', 1)
+                    .maybeSingle();
+                if (!error && data) {
+                    schedule = normalizeSchedule({
+                        year: data.skolsky_rok || '2026/2027',
+                        rows: data.data?.rows && Array.isArray(data.data.rows) ? data.data.rows : createBlankSchedule().rows
+                    });
+                } else {
+                    const stored = localStorage.getItem('matikaplus-rozvrh');
+                    if (stored) schedule = normalizeSchedule(JSON.parse(stored));
+                }
+            } catch {
+                const stored = localStorage.getItem('matikaplus-rozvrh');
+                if (stored) {
+                    try { schedule = normalizeSchedule(JSON.parse(stored)); } catch { schedule = createBlankSchedule(); }
+                }
+            }
+
+            yearInput.value = schedule.year;
+            document.getElementById('schedule-title').textContent = schedule.year;
+            section.hidden = currentRole === 'admin';
+            document.getElementById('schedule-intro').classList.toggle('no-schedule', section.hidden);
+
+            function fitSchedule() {
+                const table = tableWrap.querySelector('.schedule-table');
+                if (!table) return;
+                if (!tableWrap.clientWidth) return;
+                const scale = Math.min(0.75, tableWrap.clientWidth / table.offsetWidth);
+                table.style.zoom = String(scale);
+                table.style.transform = '';
+                tableWrap.style.height = '';
+                const renderedWidth = table.getBoundingClientRect().width;
+                table.style.margin = renderedWidth <= tableWrap.clientWidth ? '0 auto' : '0';
+                const heading = section.querySelector('.schedule-heading');
+                if (heading) {
+                    heading.style.width = `${renderedWidth}px`;
+                    heading.style.marginLeft = 'auto';
+                    heading.style.marginRight = 'auto';
+                }
+                if (scrollHint) scrollHint.hidden = tableWrap.scrollWidth <= tableWrap.clientWidth + 1;
+            }
+
+            function renderSchedule(target, editable) {
+                target.replaceChildren();
+                const table = document.createElement('table');
+                table.className = 'schedule-table';
+                const thead = document.createElement('thead');
+                const headRow = document.createElement('tr');
+                const corner = document.createElement('th');
+                corner.className = 'schedule-year-heading';
+                corner.scope = 'col';
+                corner.textContent = schedule.year;
+                headRow.appendChild(corner);
+                days.forEach((day, dayIndex) => {
+                    const th = document.createElement('th');
+                    th.textContent = day;
+                    th.colSpan = dayIndex < 5 ? 2 : 1;
+                    th.scope = dayIndex < 5 ? 'colgroup' : 'col';
+                    headRow.appendChild(th);
+                });
+                thead.appendChild(headRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement('tbody');
+                schedule.rows.forEach((row, rowIndex) => {
+                    const tr = document.createElement('tr');
+                    const timeCell = document.createElement('td');
+                    timeCell.className = 'schedule-time';
+                    if (editable) {
+                        const timeInput = document.createElement('input');
+                        timeInput.className = 'schedule-time-input';
+                        timeInput.value = row.time;
+                        timeInput.setAttribute('aria-label', `Čas riadka ${rowIndex + 1}`);
+                        timeInput.addEventListener('input', () => {
+                            schedule.rows[rowIndex].time = timeInput.value;
+                        });
+                        const removeRowButton = document.createElement('button');
+                        removeRowButton.type = 'button';
+                        removeRowButton.className = 'schedule-remove-row';
+                        removeRowButton.textContent = '×';
+                        removeRowButton.title = 'Odstrániť riadok';
+                        removeRowButton.setAttribute('aria-label', `Odstrániť riadok ${rowIndex + 1}`);
+                        removeRowButton.addEventListener('click', () => {
+                            if (schedule.rows.length <= 1) return;
+                            schedule.rows.splice(rowIndex, 1);
+                            renderSchedule(tableWrap, false);
+                            renderSchedule(adminWrap, true);
+                        });
+                        timeCell.replaceChildren(timeInput, removeRowButton);
+                    } else {
+                        timeCell.textContent = row.time;
+                    }
+                    tr.appendChild(timeCell);
+                    scheduleSlots.forEach(({ day, dayIndex, className }, cellIndex) => {
+                        const cell = row.cells[cellIndex];
+                        const td = document.createElement('td');
+                        td.className = 'schedule-cell';
+                        if (cell.course) td.classList.add('is-course');
+
+                        if (editable) {
+                            td.className = 'schedule-cell';
+                            const wrapper = document.createElement('div');
+                            wrapper.className = 'schedule-admin-cell';
+                            const courseInput = document.createElement('input');
+                            courseInput.placeholder = 'Kurz';
+                            courseInput.value = cell.course || '';
+                            const namesInput = document.createElement('textarea');
+                            namesInput.placeholder = 'Mená detí';
+                            namesInput.value = cell.names || '';
+                            namesInput.rows = 2;
+                            const teacherInput = document.createElement('input');
+                            teacherInput.placeholder = 'Učiteľ';
+                            teacherInput.value = cell.teachers || '';
+                            const slotLabel = `${day}${className ? ` ${className}` : ''}`;
+                            courseInput.setAttribute('aria-label', `${row.time} ${slotLabel} kurz`);
+                            namesInput.setAttribute('aria-label', `${row.time} ${slotLabel} mená detí`);
+                            teacherInput.setAttribute('aria-label', `${row.time} ${slotLabel} učiteľ`);
+                            courseInput.addEventListener('input', () => {
+                                schedule.rows[rowIndex].cells[cellIndex].course = courseInput.value;
+                            });
+                            namesInput.addEventListener('input', () => {
+                                schedule.rows[rowIndex].cells[cellIndex].names = namesInput.value;
+                            });
+                            teacherInput.addEventListener('input', () => {
+                                schedule.rows[rowIndex].cells[cellIndex].teachers = teacherInput.value;
+                            });
+                            wrapper.append(courseInput, namesInput, teacherInput);
+                            td.appendChild(wrapper);
+                        } else if (cell.course) {
+                            const courseButton = document.createElement('button');
+                            courseButton.type = 'button';
+                            courseButton.className = 'schedule-cell-button';
+                            courseButton.setAttribute('aria-haspopup', 'dialog');
+                            const teacherLabel = cell.teachers ? `, učí ${cell.teachers}` : '';
+                            courseButton.setAttribute('aria-label', `${cell.course}${teacherLabel}, ${day}${className ? `, ${className}` : ''}, ${row.time}. Zobraziť zoznam detí`);
+                            const courseName = document.createElement('span');
+                            courseName.className = 'schedule-cell-name';
+                            courseName.textContent = cell.course;
+                            courseButton.appendChild(courseName);
+                            if (cell.teachers) {
+                                const teacher = document.createElement('span');
+                                teacher.className = 'schedule-cell-teacher';
+                                teacher.textContent = cell.teachers;
+                                courseButton.appendChild(teacher);
+                            }
+                            courseButton.addEventListener('click', () => {
+                                studentsCourse.textContent = cell.course;
+                                studentsList.textContent = cell.names && cell.names.trim()
+                                    ? cell.names
+                                    : 'Zatiaľ nie sú uvedené žiadne deti.';
+                                studentsDialog.showModal();
+                            });
+                            td.appendChild(courseButton);
+                        }
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                table.appendChild(tbody);
+                target.appendChild(table);
+                if (!editable) requestAnimationFrame(fitSchedule);
+            }
+
+            renderSchedule(tableWrap, false);
+            if (currentRole === 'admin') renderSchedule(adminWrap, true);
+            window.addEventListener('resize', fitSchedule);
+            document.fonts.ready.then(fitSchedule);
+
+            yearInput.addEventListener('input', () => {
+                schedule.year = yearInput.value.trim() || '2026/2027';
+                document.getElementById('schedule-title').textContent = schedule.year;
+                renderSchedule(tableWrap, false);
+                renderSchedule(adminWrap, true);
+            });
+
+            addRowButton.addEventListener('click', () => {
+                schedule.rows.push({
+                    time: 'Nový čas',
+                    cells: createBlankCells()
+                });
+                renderSchedule(tableWrap, false);
+                renderSchedule(adminWrap, true);
+            });
+
+            saveButton.addEventListener('click', async () => {
+                saveButton.disabled = true;
+                setStatus(status, 'Ukladám rozvrh…', false);
+                localStorage.setItem('matikaplus-rozvrh', JSON.stringify(schedule));
+                try {
+                    const { error } = await client
+                        .from('rozvrh')
+                        .upsert({
+                            id: 1,
+                            skolsky_rok: schedule.year,
+                            data: schedule,
+                            updated_at: new Date().toISOString()
+                        }, { onConflict: 'id' });
+                    if (error) throw error;
+                    setStatus(status, 'Rozvrh bol uložený.', false);
+                } catch (error) {
+                    setStatus(status, 'Rozvrh je uložený len lokálne: ' + getErrorMessage(error, 'Ukladanie na server zlyhalo.'), true);
+                } finally {
+                    saveButton.disabled = false;
+                }
+            });
         }
 
         async function refreshMaterials() {

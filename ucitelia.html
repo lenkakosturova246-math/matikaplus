@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>Učiteľská knižnica | MATIKA+</title>
 <link rel="icon" type="image/svg+xml" href="favicon-circle.svg?v=2">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -11,22 +11,50 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="navbar.css">
 <link rel="stylesheet" href="site-common.css">
-<link rel="stylesheet" href="ucitelia.css?v=13">
+<link rel="stylesheet" href="ucitelia.css?v=36">
 </head>
 <body>
 <div id="navbar-placeholder"></div>
 
 <main id="teacher-library" class="teacher-library-page">
     <div class="container">
-        <header class="library-header">
+        <div id="schedule-intro" class="schedule-intro">
+            <header class="library-header">
+                <div>
+                    <p class="teacher-auth-kicker">MATIKA+ · SÚKROMNÁ ZÓNA</p>
+                </div>
+                <div class="library-account">
+                    <span id="user-role"></span>
+                    <button id="library-jump" class="btn btn-primary library-jump-button" type="button">Knižnica materiálov</button>
+                    <button id="sign-out" class="btn btn-outline-dark" type="button" disabled>Odhlásiť sa</button>
+                </div>
+            </header>
+
+            <section id="schedule-section" class="schedule-section" hidden>
+                <div class="schedule-heading">
+                    <div>
+                        <p class="teacher-auth-kicker">ROZVRH</p>
+                        <h2 id="schedule-title">2026/2027</h2>
+                    </div>
+                </div>
+                <div id="schedule-table-wrap" class="schedule-table-wrap" role="region" aria-label="Rozvrh na celý týždeň" tabindex="0"></div>
+                <p id="schedule-scroll-hint" class="schedule-scroll-hint" hidden>Posuňte rozvrh do strán pre ďalšie dni.</p>
+            </section>
+        </div>
+
+        <dialog id="schedule-students-dialog" class="schedule-students-dialog" aria-labelledby="schedule-students-title">
+            <h2 id="schedule-students-title">Zoznam detí</h2>
+            <p id="schedule-students-course" class="schedule-students-course"></p>
+            <p id="schedule-students-list" class="schedule-students-list"></p>
+            <form method="dialog">
+                <button class="btn btn-primary" type="submit">Zavrieť</button>
+            </form>
+        </dialog>
+
+        <header id="library-title-section" class="library-header library-title-header">
             <div>
-                <p class="teacher-auth-kicker">MATIKA+ · SÚKROMNÁ ZÓNA</p>
                 <h1 class="section-title">Knižnica materiálov</h1>
                 <p class="library-intro">Pracovné listy, pomôcky a odkazy pre učiteľov.</p>
-            </div>
-            <div class="library-account">
-                <span id="user-role"></span>
-                <button id="sign-out" class="btn btn-outline-dark" type="button" disabled>Odhlásiť sa</button>
             </div>
         </header>
 
@@ -95,7 +123,7 @@
                         <label id="resource-cover-field" class="teacher-field" hidden>
                             <span>Titulný obrázok (voliteľné)</span>
                             <input name="cover" type="file" accept=".png,.jpg,.jpeg,.webp">
-                            <small class="login-hint">Zobrazí sa ako obálka pri učebniciach a metodických materiáloch.</small>
+                            <small class="login-hint">Zobrazí sa ako obálka pri učebniciach, metodických materiáloch a hrách.</small>
                         </label>
                         <label id="resource-link-field" class="teacher-field" hidden>
                             <span>Webová adresa</span>
@@ -150,14 +178,28 @@
                 <p class="admin-help">Materiály sú rozdelené podľa základných kategórií.</p>
                 <div id="admin-material-list" class="admin-material-list"></div>
             </section>
+            <section class="admin-panel schedule-admin-panel">
+                <h3>Úprava rozvrhu</h3>
+                <p class="admin-help">V pracovné dni je prvé políčko Malá trieda a druhé Veľká trieda; v sobotu a nedeľu je po jednom políčku. Rozvrh sa uloží pre učiteľov aj administrátora.</p>
+                <label class="teacher-field schedule-year-field">
+                    <span>Školský rok</span>
+                    <input id="schedule-year" type="text" maxlength="20" value="2026/2027">
+                </label>
+                <div id="schedule-admin-wrap" class="schedule-table-wrap"></div>
+                <button id="schedule-add-row" class="btn btn-outline-dark schedule-add-row" type="button">+ Riadok</button>
+                <div class="admin-form-actions">
+                    <button id="schedule-save" class="btn btn-primary" type="button">Uložiť rozvrh</button>
+                </div>
+                <p id="schedule-status" class="admin-status" role="status" aria-live="polite"></p>
+            </section>
         </section>
     </div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navbar-loader.js?v=6"></script>
+<script src="navbar-loader.js?v=8"></script>
 <script src="supabase-config.js?v=1"></script>
-<script src="ucitelia.js?v=40"></script>
+<script src="ucitelia.js?v=92"></script>
 </body>
 </html>

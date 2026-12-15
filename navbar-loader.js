@@ -1,13 +1,3 @@
-document.addEventListener('click', (event) => {
-  const button = event.target.closest ? event.target.closest('.btn-primary') : null;
-  if (!button) return;
-
-  document.querySelectorAll('.btn-primary.is-active').forEach((activeButton) => {
-    if (activeButton !== button) activeButton.classList.remove('is-active');
-  });
-  button.classList.add('is-active');
-});
-
 document.addEventListener('DOMContentLoaded', () => {
   const placeholder = document.getElementById('navbar-placeholder');
   if (!placeholder) return;
