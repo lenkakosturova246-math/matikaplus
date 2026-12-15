@@ -513,6 +513,7 @@
                     renderLibraryCategories();
                     renderSubcategoryPanel();
                     renderMaterials();
+                    scrollToMaterialResults();
                 });
             }
             document.getElementById('resource-category').addEventListener('change', updateResourceSubcategories);
@@ -566,6 +567,27 @@
             });
         }
 
+        function scrollToMaterialResults() {
+            const list = document.getElementById('material-list');
+            const emptyState = document.getElementById('material-empty');
+            const target = list.children.length
+                ? list
+                : (!emptyState.hidden ? emptyState : document.getElementById('library-categories'));
+            if (!target) return;
+            const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+            requestAnimationFrame(() => target.scrollIntoView({ behavior, block: 'start' }));
+        }
+
+        function animateCategoryPress(categoryName) {
+            const card = [...document.querySelectorAll('#library-categories .library-category-card')]
+                .find((item) => item.dataset.categoryName === categoryName);
+            if (!card) return;
+            requestAnimationFrame(() => {
+                card.classList.add('is-pressed');
+                window.setTimeout(() => card.classList.remove('is-pressed'), 180);
+            });
+        }
+
         function renderLibraryCategories() {
             const container = document.getElementById('library-categories');
             container.replaceChildren();
@@ -573,6 +595,8 @@
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.className = 'library-category-card';
+                card.dataset.categoryName = category.nazov;
+                card.setAttribute('aria-pressed', String(activeCategory === category.nazov));
                 if (activeCategory === category.nazov) card.classList.add('is-active');
                 const icon = document.createElement('span');
                 icon.className = 'library-category-icon';
@@ -595,6 +619,8 @@
                     renderLibraryCategories();
                     renderSubcategoryPanel();
                     renderMaterials();
+                    animateCategoryPress(category.nazov);
+                    scrollToMaterialResults();
                 });
                 container.appendChild(card);
             });
@@ -629,6 +655,7 @@
                     renderSubcategoryPanel();
                     renderGradePanel();
                     renderMaterials();
+                    scrollToMaterialResults();
                 });
                 panel.appendChild(button);
             });
@@ -659,6 +686,7 @@
                     activeGrade = activeGrade === grade.nazov ? '' : grade.nazov;
                     renderGradePanel();
                     renderMaterials();
+                    scrollToMaterialResults();
                 });
                 gradePanel.appendChild(button);
             });
