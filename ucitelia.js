@@ -25,7 +25,7 @@
         { id: null, nazov: 'Prístupové údaje a heslá', ikona: '🔑', nadradena: null, poradie: 50 },
         { id: null, nazov: 'Užitočné odkazy', ikona: '🔗', nadradena: null, poradie: 60 }
     ];
-    ['Pracovné listy', 'Učebnice a pracovné zošity'].forEach((mainCategory, mainIndex) => {
+    ['Pracovné listy', 'Učebnice a pracovné zošity', 'Metodické materiály'].forEach((mainCategory, mainIndex) => {
         for (let grade = 3; grade <= 9; grade += 1) {
             defaultCategories.push({
                 id: null,
