@@ -1137,9 +1137,11 @@
 
         function updateResourceFields() {
             const type = document.getElementById('resource-type').value;
+            const form = document.getElementById('resource-form');
             document.getElementById('resource-file-field').hidden = type !== 'subor';
             document.getElementById('resource-link-field').hidden = type !== 'odkaz';
             document.getElementById('resource-youtube-field').hidden = type !== 'youtube';
+            document.getElementById('resource-file-current').hidden = type !== 'subor' || !form.elements.existingPath.value;
             updateResourceCoverField();
             updateResourceSubcategories();
         }
