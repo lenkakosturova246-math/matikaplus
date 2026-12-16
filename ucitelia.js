@@ -138,7 +138,7 @@
 
     function getStoredFilename(path) {
         const pathName = (path || '').split('/').pop() || '';
-        const uuidAndFilename = pathName.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-(.+)$/i);
+        const uuidAndFilename = pathName.match(/^(?:cover-)?[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-(.+)$/i);
         return uuidAndFilename ? uuidAndFilename[1] : pathName;
     }
 
@@ -530,6 +530,14 @@
                 if (isReplacing) form.elements.file.value = '';
                 form.dataset.replaceFile = String(!isReplacing);
                 updateResourceFileDisplay();
+            });
+            document.getElementById('resource-cover').addEventListener('change', updateResourceCoverDisplay);
+            document.getElementById('resource-cover-replace').addEventListener('click', () => {
+                const form = document.getElementById('resource-form');
+                const isReplacing = form.dataset.replaceCover === 'true';
+                if (isReplacing) form.elements.cover.value = '';
+                form.dataset.replaceCover = String(!isReplacing);
+                updateResourceCoverDisplay();
             });
             document.getElementById('resource-form').addEventListener('submit', saveMaterial);
             document.getElementById('resource-cancel').addEventListener('click', resetResourceForm);
@@ -1065,14 +1073,14 @@
                         if (uploadError) throw uploadError;
                         values.subor_path = uploadedPath;
                     }
-                    if (coverFile && supportsCoverColumn) {
-                        uploadedCoverPath = `cover-${crypto.randomUUID()}-${normalizeFilename(coverFile.name)}`;
-                        const { error: coverUploadError } = await client.storage
-                            .from(storageBucket)
-                            .upload(uploadedCoverPath, coverFile, { upsert: false, contentType: coverFile.type || undefined });
-                        if (coverUploadError) throw coverUploadError;
-                        values.titulna_path = uploadedCoverPath;
-                    }
+                }
+                if (coverFile && supportsCoverColumn) {
+                    uploadedCoverPath = `cover-${crypto.randomUUID()}-${normalizeFilename(coverFile.name)}`;
+                    const { error: coverUploadError } = await client.storage
+                        .from(storageBucket)
+                        .upload(uploadedCoverPath, coverFile, { upsert: false, contentType: coverFile.type || undefined });
+                    if (coverUploadError) throw coverUploadError;
+                    values.titulna_path = uploadedCoverPath;
                 }
 
                 let result;
@@ -1121,6 +1129,7 @@
             form.elements.file.value = '';
             form.elements.cover.value = '';
             form.dataset.replaceFile = 'false';
+            form.dataset.replaceCover = 'false';
             form.elements.id.value = material.id;
             form.elements.title.value = material.nazov || '';
             form.elements.description.value = material.popis || '';
@@ -1134,6 +1143,7 @@
             form.elements.existingPath.value = material.subor_path || '';
             form.elements.existingCoverPath.value = material.titulna_path || '';
             document.getElementById('resource-file-current-name').textContent = getStoredFilename(material.subor_path);
+            document.getElementById('resource-cover-current-name').textContent = getStoredFilename(material.titulna_path);
             document.getElementById('resource-editor-title').textContent = 'Upraviť materiál';
             document.getElementById('resource-cancel').hidden = false;
             updateResourceFields();
@@ -1147,7 +1157,9 @@
             form.elements.existingPath.value = '';
             form.elements.existingCoverPath.value = '';
             form.dataset.replaceFile = 'false';
+            form.dataset.replaceCover = 'false';
             document.getElementById('resource-file-current-name').textContent = '';
+            document.getElementById('resource-cover-current-name').textContent = '';
             document.getElementById('resource-editor-title').textContent = 'Pridať materiál';
             document.getElementById('resource-cancel').hidden = true;
             updateResourceFields();
@@ -1160,7 +1172,6 @@
             document.getElementById('resource-youtube-field').hidden = type !== 'youtube';
             updateResourceFileDisplay();
             updateResourceCoverField();
-            updateResourceSubcategories();
         }
 
         function updateResourceFileDisplay() {
@@ -1195,8 +1206,38 @@
         function updateResourceCoverField() {
             const coverField = document.getElementById('resource-cover-field');
             const mainCategory = document.getElementById('resource-category').value;
-            coverField.hidden = !supportsCoverColumn
-                || !['Učebnice a pracovné zošity', 'Metodické materiály', 'Hry a aktivity'].includes(mainCategory);
+            const hasExistingCover = Boolean(document.getElementById('resource-form').elements.existingCoverPath.value);
+            coverField.hidden = !supportsCoverColumn || (!hasExistingCover
+                && !['Učebnice a pracovné zošity', 'Metodické materiály', 'Hry a aktivity'].includes(mainCategory));
+            updateResourceCoverDisplay();
+        }
+
+        function updateResourceCoverDisplay() {
+            const form = document.getElementById('resource-form');
+            const coverInput = form.elements.cover;
+            const hasExistingCover = Boolean(form.elements.id.value && form.elements.existingCoverPath.value);
+            const isReplacing = form.dataset.replaceCover === 'true';
+            const currentCover = document.getElementById('resource-cover-current');
+            const replaceButton = document.getElementById('resource-cover-replace');
+            const coverNote = document.getElementById('resource-cover-note');
+
+            currentCover.hidden = !hasExistingCover;
+            replaceButton.hidden = !hasExistingCover;
+            coverInput.hidden = hasExistingCover && !isReplacing;
+            replaceButton.textContent = isReplacing ? 'Zrušiť výmenu' : 'Vymeniť obrázok';
+
+            if (hasExistingCover) {
+                const selectedCover = coverInput.files[0];
+                coverNote.textContent = selectedCover
+                    ? `Nový obrázok: ${selectedCover.name}. Po uložení nahradí pôvodný.`
+                    : isReplacing
+                        ? 'Vyber nový obrázok. Pôvodný zostane zachovaný, kým neuložíš náhradu.'
+                        : 'Pôvodný titulný obrázok zostane zachovaný, ak nevyberieš nový.';
+                coverNote.hidden = false;
+            } else {
+                coverNote.textContent = '';
+                coverNote.hidden = true;
+            }
         }
 
         function updateResourceSubcategories(selectedSubcategory) {

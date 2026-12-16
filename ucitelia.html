@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="navbar.css">
 <link rel="stylesheet" href="site-common.css">
-<link rel="stylesheet" href="ucitelia.css?v=43">
+<link rel="stylesheet" href="ucitelia.css?v=44">
 </head>
 <body>
 <div id="navbar-placeholder"></div>
@@ -125,11 +125,16 @@
                             <small id="resource-file-note" class="login-hint" hidden aria-live="polite"></small>
                             <small class="login-hint">Odporúčaný limit pre jeden súbor: do 200 MB.</small>
                         </div>
-                        <label id="resource-cover-field" class="teacher-field" hidden>
-                            <span>Titulný obrázok (voliteľné)</span>
-                            <input name="cover" type="file" accept=".png,.jpg,.jpeg,.webp">
+                        <div id="resource-cover-field" class="teacher-field" hidden>
+                            <label for="resource-cover">Titulný obrázok (voliteľné)</label>
+                            <div id="resource-cover-current" class="resource-existing-file" hidden>
+                                <span id="resource-cover-current-name" class="resource-existing-file-name"></span>
+                                <button id="resource-cover-replace" class="btn btn-outline-dark" type="button" hidden>Vymeniť obrázok</button>
+                            </div>
+                            <input id="resource-cover" name="cover" type="file" accept=".png,.jpg,.jpeg,.webp">
+                            <small id="resource-cover-note" class="login-hint" hidden aria-live="polite"></small>
                             <small class="login-hint">Zobrazí sa ako obálka pri učebniciach, metodických materiáloch a hrách.</small>
-                        </label>
+                        </div>
                         <label id="resource-link-field" class="teacher-field" hidden>
                             <span>Webová adresa</span>
                             <input name="link" type="url" inputmode="url" placeholder="https://">
@@ -205,6 +210,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="navbar-loader.js?v=8"></script>
 <script src="supabase-config.js?v=1"></script>
-<script src="ucitelia.js?v=98"></script>
+<script src="ucitelia.js?v=99"></script>
 </body>
 </html>
