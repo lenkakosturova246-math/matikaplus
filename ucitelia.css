@@ -109,6 +109,35 @@
     line-height: 1.5;
 }
 
+.resource-existing-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #dbe7f0;
+    border-radius: 12px;
+    background: #f7fbfd;
+}
+
+.resource-existing-file[hidden] {
+    display: none;
+}
+
+.resource-existing-file-name {
+    min-width: 0;
+    color: #1f3c63;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.resource-existing-file .btn {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+}
+
 .teacher-field input {
     width: 100%;
     min-height: 50px;

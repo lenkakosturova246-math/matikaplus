@@ -136,11 +136,15 @@
         return parts.length > 1 ? parts.pop() : '';
     }
 
-    function getDownloadFilename(material) {
-        const pathName = (material.subor_path || '').split('/').pop() || '';
+    function getStoredFilename(path) {
+        const pathName = (path || '').split('/').pop() || '';
         const uuidAndFilename = pathName.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-(.+)$/i);
-        const filename = uuidAndFilename ? uuidAndFilename[1] : pathName;
-        const extension = getExtension(filename || pathName) || 'pdf';
+        return uuidAndFilename ? uuidAndFilename[1] : pathName;
+    }
+
+    function getDownloadFilename(material) {
+        const filename = getStoredFilename(material.subor_path);
+        const extension = getExtension(filename) || 'pdf';
         const title = (material.nazov || 'material').trim().replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-');
         const titleWithExtension = title.toLowerCase().endsWith(`.${extension}`)
             ? title
@@ -519,6 +523,14 @@
             document.getElementById('resource-category').addEventListener('change', updateResourceSubcategories);
             document.getElementById('resource-category').addEventListener('change', updateResourceCoverField);
             document.getElementById('resource-type').addEventListener('change', updateResourceFields);
+            document.getElementById('resource-file').addEventListener('change', updateResourceFileDisplay);
+            document.getElementById('resource-file-replace').addEventListener('click', () => {
+                const form = document.getElementById('resource-form');
+                const isReplacing = form.dataset.replaceFile === 'true';
+                if (isReplacing) form.elements.file.value = '';
+                form.dataset.replaceFile = String(!isReplacing);
+                updateResourceFileDisplay();
+            });
             document.getElementById('resource-form').addEventListener('submit', saveMaterial);
             document.getElementById('resource-cancel').addEventListener('click', resetResourceForm);
             updateResourceFields();
@@ -1106,6 +1118,9 @@
 
         function editMaterial(material) {
             const form = document.getElementById('resource-form');
+            form.elements.file.value = '';
+            form.elements.cover.value = '';
+            form.dataset.replaceFile = 'false';
             form.elements.id.value = material.id;
             form.elements.title.value = material.nazov || '';
             form.elements.description.value = material.popis || '';
@@ -1118,6 +1133,7 @@
             form.elements.youtube.value = material.typ === 'youtube' ? material.odkaz || '' : '';
             form.elements.existingPath.value = material.subor_path || '';
             form.elements.existingCoverPath.value = material.titulna_path || '';
+            document.getElementById('resource-file-current-name').textContent = getStoredFilename(material.subor_path);
             document.getElementById('resource-editor-title').textContent = 'Upraviť materiál';
             document.getElementById('resource-cancel').hidden = false;
             updateResourceFields();
@@ -1130,6 +1146,8 @@
             form.elements.id.value = '';
             form.elements.existingPath.value = '';
             form.elements.existingCoverPath.value = '';
+            form.dataset.replaceFile = 'false';
+            document.getElementById('resource-file-current-name').textContent = '';
             document.getElementById('resource-editor-title').textContent = 'Pridať materiál';
             document.getElementById('resource-cancel').hidden = true;
             updateResourceFields();
@@ -1137,13 +1155,41 @@
 
         function updateResourceFields() {
             const type = document.getElementById('resource-type').value;
-            const form = document.getElementById('resource-form');
             document.getElementById('resource-file-field').hidden = type !== 'subor';
             document.getElementById('resource-link-field').hidden = type !== 'odkaz';
             document.getElementById('resource-youtube-field').hidden = type !== 'youtube';
-            document.getElementById('resource-file-current').hidden = type !== 'subor' || !form.elements.existingPath.value;
+            updateResourceFileDisplay();
             updateResourceCoverField();
             updateResourceSubcategories();
+        }
+
+        function updateResourceFileDisplay() {
+            const form = document.getElementById('resource-form');
+            const fileInput = form.elements.file;
+            const hasExistingFile = Boolean(form.elements.id.value && form.elements.existingPath.value);
+            const isFileType = form.elements.type.value === 'subor';
+            const isReplacing = form.dataset.replaceFile === 'true';
+            const currentFile = document.getElementById('resource-file-current');
+            const replaceButton = document.getElementById('resource-file-replace');
+            const fileNote = document.getElementById('resource-file-note');
+
+            currentFile.hidden = !hasExistingFile || !isFileType;
+            replaceButton.hidden = !hasExistingFile || !isFileType;
+            fileInput.hidden = hasExistingFile && isFileType && !isReplacing;
+            replaceButton.textContent = isReplacing ? 'Zrušiť výmenu' : 'Vymeniť prílohu';
+
+            if (hasExistingFile && isFileType) {
+                const selectedFile = fileInput.files[0];
+                fileNote.textContent = selectedFile
+                    ? `Nová príloha: ${selectedFile.name}. Po uložení nahradí pôvodnú.`
+                    : isReplacing
+                        ? 'Vyber novú prílohu. Pôvodná zostane zachovaná, kým neuložíš náhradu.'
+                        : 'Pôvodná príloha zostane zachovaná, ak nevyberieš novú.';
+                fileNote.hidden = false;
+            } else {
+                fileNote.textContent = '';
+                fileNote.hidden = true;
+            }
         }
 
         function updateResourceCoverField() {
