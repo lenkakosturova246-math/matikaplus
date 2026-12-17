@@ -45,6 +45,7 @@
             });
         }
     });
+    const imageExtensions = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp']);
     const supportedExtensions = new Set([
         'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
         'png', 'jpg', 'jpeg', 'gif', 'webp'
@@ -119,6 +120,10 @@
     function getExtension(name) {
         const parts = name.toLowerCase().split('.');
         return parts.length > 1 ? parts.pop() : '';
+    }
+
+    function isWeeklyGame(category, subcategory) {
+        return category === 'Hry a aktivity' && subcategory === 'Hry týždňa';
     }
 
     function getStoredFilename(path) {
@@ -520,7 +525,7 @@
                 });
             }
             document.getElementById('resource-category').addEventListener('change', updateResourceSubcategories);
-            document.getElementById('resource-category').addEventListener('change', updateResourceCoverField);
+            document.getElementById('resource-category').addEventListener('change', updateResourceFields);
             document.getElementById('resource-type').addEventListener('change', updateResourceFields);
             document.getElementById('resource-file').addEventListener('change', updateResourceFileDisplay);
             document.getElementById('resource-file-replace').addEventListener('click', () => {
@@ -750,6 +755,7 @@
             list.classList.toggle('games-grid',
                 selectedCategory === 'Hry a aktivity'
             );
+            list.classList.toggle('weekly-games-grid', isWeeklyGame(selectedCategory, activeSubcategory));
             list.classList.toggle('cover-grid',
                 selectedCategory === 'Učebnice a pracovné zošity'
                 || selectedCategory === 'Metodické materiály'
@@ -793,12 +799,34 @@
                 const isUsefulLink = material.typ === 'odkaz'
                     && (material.kategoria || '').startsWith('Užitočné odkazy');
 
+                const categoryParts = (material.kategoria || '').split(' / ');
+                const isWeekly = isWeeklyGame(categoryParts[0], categoryParts[1]);
+                const isWeeklyImage = isWeekly && material.typ === 'subor'
+                    && imageExtensions.has(getExtension(material.subor_path || ''));
                 const isGameFile = material.typ === 'subor'
-                    && (material.kategoria || '').startsWith('Hry a aktivity');
-                if (material.typ === 'subor' && (getExtension(material.subor_path || '') === 'pdf' || isGameFile)) {
+                    && (material.kategoria || '').startsWith('Hry a aktivity') && !isWeekly;
+                if (isWeeklyImage) {
+                    card.classList.add('cover-material-card', 'weekly-game-card');
+                    const preview = document.createElement('div');
+                    preview.className = 'cover-material-image weekly-game-image';
+                    preview.textContent = 'Načítavam obrázok…';
+                    card.appendChild(preview);
+                    client.storage.from(storageBucket).createSignedUrl(material.subor_path, 300)
+                        .then(({ data, error }) => {
+                            if (error || !data?.signedUrl) throw error || new Error('Obrázok sa nepodarilo načítať.');
+                            const image = document.createElement('img');
+                            image.src = data.signedUrl;
+                            image.alt = material.nazov || 'Hra týždňa';
+                            image.loading = 'lazy';
+                            image.onerror = () => { preview.textContent = 'Obrázok sa nepodarilo načítať.'; };
+                            preview.replaceChildren(image);
+                        })
+                        .catch(() => { preview.textContent = 'Obrázok sa nepodarilo načítať.'; });
+                    addText(card, 'h3', 'cover-material-title', material.nazov || '');
+                } else if (material.typ === 'subor' && (getExtension(material.subor_path || '') === 'pdf' || isGameFile)) {
                     const coverCategory = (material.kategoria || '').startsWith('Učebnice a pracovné zošity')
                         || (material.kategoria || '').startsWith('Metodické materiály');
-                    const gameCategory = (material.kategoria || '').startsWith('Hry a aktivity');
+                    const gameCategory = isGameFile;
                     if (gameCategory) {
                         card.classList.add('game-material-card');
                         const gameBackground = document.createElement('div');
@@ -1036,6 +1064,7 @@
             const mainCategory = form.elements.category.value || '';
             const subcategory = form.elements.subcategory ? form.elements.subcategory.value : '';
             const grade = form.elements.grade ? form.elements.grade.value : '';
+            const weeklyGame = isWeeklyGame(mainCategory, subcategory);
             const values = {
                 nazov: form.elements.title.value.trim(),
                 popis: form.elements.description.value.trim() || null,
@@ -1052,6 +1081,11 @@
 
             if (!values.nazov) {
                 setStatus(statusElement, 'Zadaj názov materiálu.', true);
+                return;
+            }
+            if (weeklyGame && (type !== 'subor'
+                || !imageExtensions.has(getExtension(file ? file.name : oldPath)))) {
+                setStatus(statusElement, 'Pre hry týždňa vyber obrázok PNG, JPG, JPEG, GIF alebo WebP.', true);
                 return;
             }
             if (type === 'odkaz' || type === 'youtube') {
@@ -1077,7 +1111,7 @@
                 setStatus(statusElement, 'Súbor je väčší než 200 MB. Nahraj menší súbor.', true);
                 return;
             }
-            if (coverFile) {
+            if (coverFile && !weeklyGame) {
                 const coverExtension = getExtension(coverFile.name);
                 if (!new Set(['png', 'jpg', 'jpeg', 'webp']).has(coverExtension)) {
                     setStatus(statusElement, 'Titulný obrázok môže byť PNG, JPG alebo WebP.', true);
@@ -1106,7 +1140,7 @@
                         values.subor_path = uploadedPath;
                     }
                 }
-                if (coverFile && supportsCoverColumn) {
+                if (coverFile && supportsCoverColumn && !weeklyGame) {
                     uploadedCoverPath = `cover-${crypto.randomUUID()}-${normalizeFilename(coverFile.name)}`;
                     const { error: coverUploadError } = await client.storage
                         .from(storageBucket)
@@ -1198,7 +1232,20 @@
         }
 
         function updateResourceFields() {
-            const type = document.getElementById('resource-type').value;
+            const form = document.getElementById('resource-form');
+            const weeklyGame = isWeeklyGame(form.elements.category.value, form.elements.subcategory.value);
+            const typeSelect = document.getElementById('resource-type');
+            if (weeklyGame) typeSelect.value = 'subor';
+            Array.from(typeSelect.options).forEach((option) => {
+                option.disabled = weeklyGame && option.value !== 'subor';
+            });
+            const type = typeSelect.value;
+            form.elements.file.accept = weeklyGame
+                ? '.png,.jpg,.jpeg,.gif,.webp'
+                : '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp';
+            document.getElementById('resource-file-label').textContent = weeklyGame
+                ? 'Obrázok hry (PNG, JPG, JPEG, GIF alebo WebP; odporúčaný formát A4)'
+                : 'Súbor (PDF, Word, Excel, PowerPoint alebo obrázok)';
             document.getElementById('resource-file-field').hidden = type !== 'subor';
             document.getElementById('resource-link-field').hidden = type !== 'odkaz';
             document.getElementById('resource-youtube-field').hidden = type !== 'youtube';
@@ -1238,8 +1285,9 @@
         function updateResourceCoverField() {
             const coverField = document.getElementById('resource-cover-field');
             const mainCategory = document.getElementById('resource-category').value;
+            const subcategory = document.getElementById('resource-subcategory').value;
             const hasExistingCover = Boolean(document.getElementById('resource-form').elements.existingCoverPath.value);
-            coverField.hidden = !supportsCoverColumn || (!hasExistingCover
+            coverField.hidden = isWeeklyGame(mainCategory, subcategory) || !supportsCoverColumn || (!hasExistingCover
                 && !['Učebnice a pracovné zošity', 'Metodické materiály', 'Hry a aktivity'].includes(mainCategory));
             updateResourceCoverDisplay();
         }
@@ -1282,7 +1330,10 @@
             });
             subcategorySelect.value = selectedSubcategory || '';
             gradeSelect.replaceChildren(new Option('Bez ročníka', ''));
-            subcategorySelect.onchange = () => updateResourceGrades();
+            subcategorySelect.onchange = () => {
+                updateResourceGrades();
+                updateResourceFields();
+            };
             updateResourceGrades();
         }
 

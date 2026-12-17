@@ -796,6 +796,29 @@
     gap: 12px;
 }
 
+.material-grid.games-grid.weekly-games-grid {
+    grid-template-columns: repeat(auto-fill, minmax(0, 210px));
+    gap: 18px;
+}
+
+.material-card.cover-material-card.weekly-game-card {
+    width: 100%;
+}
+
+.weekly-game-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    color: #516273;
+    text-align: center;
+}
+
+.weekly-game-image img {
+    object-fit: cover;
+}
+
 .material-card.game-material-card {
     width: 148px;
     aspect-ratio: 1 / 1;
@@ -1805,6 +1828,11 @@
 }
 
 @media (max-width: 767.98px) {
+    .material-grid.games-grid.weekly-games-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
     #material-list {
         width: 100%;
         min-width: 0;
