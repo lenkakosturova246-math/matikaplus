@@ -57,8 +57,10 @@
         answerFormat: document.getElementById('answer-format'),
         templateForm: document.getElementById('template-form'),
         templateName: document.getElementById('template-name'),
+        templateNameError: document.getElementById('template-name-error'),
         savedTemplates: document.getElementById('saved-templates'),
         deleteTemplate: document.getElementById('delete-template'),
+        newTemplate: document.getElementById('new-template'),
         playerForm: document.getElementById('player-form'),
         playerName: document.getElementById('player-name'),
         playerList: document.getElementById('player-list'),
@@ -198,9 +200,10 @@
         else state.inProgressGames[index] = game;
     }
 
-    function hasDuplicateName(games, name) {
+    function hasDuplicateName(games, name, excludeId) {
         const normalized = name.trim().toLocaleLowerCase('sk');
-        return games.some((game) => String(game.name).trim().toLocaleLowerCase('sk') === normalized);
+        return games.some((game) => game.id !== excludeId
+            && String(game.name).trim().toLocaleLowerCase('sk') === normalized);
     }
 
     function updateUndoButton() {
@@ -208,6 +211,7 @@
     }
 
     function renderInProgressGames() {
+        updateNameConflict();
         const games = state.inProgressGames
             .slice()
             .sort((first, second) => Date.parse(second.startedAt) - Date.parse(first.startedAt));
@@ -460,6 +464,24 @@
     function setStatus(message, isError) {
         elements.status.textContent = message;
         elements.status.classList.toggle('is-error', Boolean(isError));
+        if (isError && message) {
+            const rect = elements.status.getBoundingClientRect();
+            if (rect.top < 0 || rect.bottom > window.innerHeight) {
+                elements.status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    }
+
+    function updateNameConflict() {
+        const name = elements.templateName.value.trim();
+        const conflict = Boolean(name)
+            && hasDuplicateName(state.savedTemplates, name, elements.savedTemplates.value);
+        const startConflict = Boolean(name) && (hasDuplicateName(state.inProgressGames, name)
+            || hasDuplicateName(state.savedTemplates.filter((template) => template.id !== elements.savedTemplates.value), name));
+        elements.templateName.classList.toggle('is-duplicate', conflict);
+        elements.templateNameError.hidden = !conflict;
+        elements.templateForm.querySelector('button[type="submit"]').disabled = conflict;
+        elements.start.disabled = startConflict;
     }
 
     function init() {
@@ -519,11 +541,14 @@
         elements.answerFormat.addEventListener('change', onAnswerFormatChange);
         document.querySelector('.math-toolbar').addEventListener('click', insertMath);
         elements.templateForm.addEventListener('submit', saveTemplate);
+        elements.templateName.addEventListener('input', updateNameConflict);
+        elements.savedTemplates.addEventListener('change', updateNameConflict);
         elements.savedTemplates.addEventListener('change', () => {
             updateTemplateActions();
             if (elements.savedTemplates.value) loadTemplate();
         });
         elements.deleteTemplate.addEventListener('click', deleteTemplate);
+        elements.newTemplate.addEventListener('click', newTemplate);
         elements.playerForm.addEventListener('submit', addPlayer);
         elements.playerList.addEventListener('click', managePlayer);
         elements.theme.addEventListener('change', () => {
@@ -984,6 +1009,7 @@
             elements.savedTemplates.value = selected;
         }
         updateTemplateActions();
+        updateNameConflict();
     }
 
     function updateTemplateActions() {
@@ -1003,8 +1029,27 @@
             return;
         }
         elements.savedTemplates.value = '';
-        renderSavedTemplates();
+        clearEditor();
         setStatus(`Hra „${template.name}“ bola vymazaná.`, false);
+    }
+
+    function clearEditor() {
+        elements.savedTemplates.value = '';
+        state.questions = state.questions.map(() => ({ expression: '', answer: '', answerFormat: 'decimal' }));
+        state.played = [];
+        state.currentGameName = '';
+        elements.templateName.value = '';
+        undoHistory = [];
+        renderQuestionGrid();
+        renderSavedTemplates();
+        updateUndoButton();
+        saveState();
+    }
+
+    function newTemplate() {
+        clearEditor();
+        elements.templateName.focus();
+        setStatus('Môžete vytvoriť novú hru.', false);
     }
 
     function saveTemplate(event) {
@@ -1022,13 +1067,16 @@
             setStatus('Zadajte názov uloženej hry.', true);
             return;
         }
-        if (hasDuplicateName(state.savedTemplates, name) || hasDuplicateName(state.inProgressGames, name)) {
+        const selectedId = elements.savedTemplates.value;
+        if (hasDuplicateName(state.savedTemplates, name, selectedId)) {
             setStatus('Hra s týmto názvom už existuje. Zvoľte iný názov.', true);
             elements.templateName.focus();
             return;
         }
+        const existingIndex = state.savedTemplates.findIndex((item) => item.id === selectedId
+            && hasDuplicateName([item], name));
         const template = {
-            id: crypto.randomUUID(),
+            id: existingIndex >= 0 ? selectedId : crypto.randomUUID(),
             name,
             rows: state.rows,
             columns: state.columns,
@@ -1038,10 +1086,13 @@
                 .map(([theme, points]) => [theme, points.slice()]))
         };
         const previousGameName = state.currentGameName;
+        const previousTemplate = existingIndex >= 0 ? state.savedTemplates[existingIndex] : null;
         state.currentGameName = name;
-        state.savedTemplates.push(template);
+        if (previousTemplate) state.savedTemplates[existingIndex] = template;
+        else state.savedTemplates.push(template);
         if (!saveState()) {
-            state.savedTemplates.pop();
+            if (previousTemplate) state.savedTemplates[existingIndex] = previousTemplate;
+            else state.savedTemplates.pop();
             state.currentGameName = previousGameName;
             return;
         }
@@ -1049,6 +1100,7 @@
         renderSavedTemplates();
         elements.savedTemplates.value = template.id;
         updateTemplateActions();
+        updateNameConflict();
         setStatus(`Hra „${name}“ bola uložená.`, false);
     }
 
@@ -1751,6 +1803,11 @@
         if (!client || remoteSyncing) return;
         remoteSyncing = true;
         try {
+            if (remotePushTimer) {
+                clearTimeout(remotePushTimer);
+                remotePushTimer = null;
+                await pushRemote();
+            }
             const { data: sessionData } = await client.auth.getSession();
             if (!sessionData || !sessionData.session) {
                 showSharedStorageMessage('Pre zdieľané ukladanie hier sa prihláste v Knižnici. Hry sa zatiaľ ukladajú len v tomto prehliadači.');
@@ -1807,7 +1864,10 @@
     function scheduleRemotePush() {
         if (!remoteReady) return;
         clearTimeout(remotePushTimer);
-        remotePushTimer = setTimeout(pushRemote, 700);
+        remotePushTimer = setTimeout(() => {
+            remotePushTimer = null;
+            pushRemote();
+        }, 700);
     }
 
     window.addEventListener('focus', () => {

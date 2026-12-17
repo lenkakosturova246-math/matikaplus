@@ -564,6 +564,20 @@ body {
     display: none;
 }
 
+.template-name-error {
+    color: #a33a45;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.template-name-error[hidden] {
+    display: none;
+}
+
+#template-name.is-duplicate {
+    border-color: #bd5b64;
+}
+
 .question-card.has-invalid-expression input[name="expression"] {
     border-color: #bd5b64;
 }
