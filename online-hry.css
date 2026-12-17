@@ -691,6 +691,12 @@ body {
     margin-bottom: 12px;
 }
 
+.theme-select-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .theme-header h3 {
     margin: 0;
     color: #1f3c63;

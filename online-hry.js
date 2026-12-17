@@ -66,6 +66,7 @@
         playerList: document.getElementById('player-list'),
         noPlayersHint: document.getElementById('no-players-hint'),
         theme: document.getElementById('game-theme'),
+        deleteTheme: document.getElementById('delete-theme'),
         themeImageList: document.getElementById('theme-image-list'),
         customThemeForm: document.getElementById('custom-theme-form'),
         customThemeName: document.getElementById('custom-theme-name'),
@@ -561,8 +562,10 @@
             state.theme = elements.theme.value;
             state.imagePoints[state.theme] ||= [1, 1, 1, 1, 1];
             renderThemeImages();
+            updateThemeDeleteButton();
             saveState();
         });
+        elements.deleteTheme.addEventListener('click', deleteCustomTheme);
         elements.customThemeForm.addEventListener('submit', addCustomTheme);
         document.getElementById('cancel-custom-theme').addEventListener('click', () => {
             elements.customThemeForm.reset();
@@ -1277,6 +1280,32 @@
             state.theme = 'jar';
         }
         elements.theme.value = state.theme;
+        updateThemeDeleteButton();
+    }
+
+    function updateThemeDeleteButton() {
+        elements.deleteTheme.hidden = !state.theme.startsWith('custom:');
+    }
+
+    function deleteCustomTheme() {
+        const index = state.customThemes.findIndex((theme) => `custom:${theme.id}` === state.theme);
+        if (index < 0) return;
+        const theme = state.customThemes[index];
+        if (!window.confirm(`Naozaj chceš vymazať tému „${theme.name}“?`)) return;
+        const themeId = state.theme;
+        const previousPoints = state.imagePoints[themeId];
+        state.customThemes.splice(index, 1);
+        delete state.imagePoints[themeId];
+        state.theme = 'jar';
+        if (!saveState()) {
+            state.customThemes.splice(index, 0, theme);
+            state.imagePoints[themeId] = previousPoints;
+            state.theme = themeId;
+            return;
+        }
+        renderThemeOptions();
+        renderThemeImages();
+        setStatus(`Téma „${theme.name}“ bola vymazaná.`, false);
     }
 
     function getThemeInfo(themeId) {

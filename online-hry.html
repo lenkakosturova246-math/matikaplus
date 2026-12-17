@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="navbar.css">
-<link rel="stylesheet" href="online-hry.css?v=37">
+<link rel="stylesheet" href="online-hry.css?v=38">
 </head>
 <body>
 <div id="navbar-placeholder"></div>
@@ -121,6 +121,8 @@
                         <p class="teacher-auth-kicker">VIZUÁLNA TÉMA</p>
                         <h3>Téma</h3>
                     </div>
+                    <div class="theme-select-group">
+                    <button id="delete-theme" class="btn btn-outline-danger" type="button" title="Vymazať vlastnú tému" aria-label="Vymazať vybranú tému" hidden><span aria-hidden="true">🗑</span></button>
                     <label class="game-control">
                         <span class="visually-hidden">Vyberte ročné obdobie</span>
                         <select id="game-theme">
@@ -131,6 +133,7 @@
                             <option value="__add-theme">+ Pridať tému…</option>
                         </select>
                     </label>
+                    </div>
                 </div>
                 <form id="custom-theme-form" class="custom-theme-form" hidden>
                     <label class="game-control">
@@ -216,6 +219,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="navbar-loader.js?v=8"></script>
 <script src="supabase-config.js?v=1"></script>
-<script src="online-hry.js?v=60"></script>
+<script src="online-hry.js?v=61"></script>
 </body>
 </html>
