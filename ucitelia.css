@@ -586,6 +586,20 @@
     background: #e4f4fa;
 }
 
+.subcategory-button.is-online-games {
+    border-color: #173f68;
+    background: #173f68;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(23, 63, 104, 0.2);
+}
+
+.subcategory-button.is-online-games:hover,
+.subcategory-button.is-online-games:focus-visible {
+    border-color: #0e2e50;
+    background: #0e2e50;
+    color: #ffffff;
+}
+
 .subcategory-button:active {
     transform: scale(0.96);
 }

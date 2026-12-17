@@ -67,21 +67,6 @@
         });
     }
 
-    window.addEventListener('pagehide', () => {
-        if (sessionStorage.getItem('matika-auth-navigation') === '1') {
-            sessionStorage.removeItem('matika-auth-navigation');
-            return;
-        }
-        try {
-            const client = createClient();
-            client.auth.signOut({ scope: 'local' }).catch(() => {});
-        } catch {
-            // Relácia môže skončiť aj bez dostupného klienta.
-        }
-        sessionStorage.removeItem('matika-auth-session');
-        sessionStorage.removeItem('matika-is-admin');
-    });
-
     function setStatus(element, message, isError) {
         if (!element) return;
         element.textContent = message;
@@ -278,8 +263,7 @@
                         }
                         sessionStorage.setItem('matika-is-admin', '1');
                         setStatus(status, 'Prihlásenie bolo úspešné.', false);
-                        sessionStorage.setItem('matika-auth-navigation', '1');
-                        window.location.assign('ucitelia.html');
+                        window.location.replace('ucitelia.html');
                         return;
                     }
 
@@ -299,8 +283,7 @@
                     }
                     sessionStorage.removeItem('matika-is-admin');
                     setStatus(status, 'Prihlásenie bolo úspešné.', false);
-                    sessionStorage.setItem('matika-auth-navigation', '1');
-                    window.location.assign('ucitelia.html');
+                    window.location.replace('ucitelia.html');
                 } catch (error) {
                     setStatus(status, getErrorMessage(error, 'Prihlásenie sa nepodarilo.'), true);
                 } finally {
@@ -383,8 +366,6 @@
     async function initLibrary() {
         const root = document.getElementById('teacher-library');
         if (!root) return;
-        sessionStorage.removeItem('matika-auth-navigation');
-
         const status = document.getElementById('library-status');
         const signOutButton = document.getElementById('sign-out');
         const searchInput = document.getElementById('material-search');
@@ -409,6 +390,15 @@
                 window.location.replace('kniznica.html');
                 return;
             }
+            window.addEventListener('pageshow', async (event) => {
+                if (!event.persisted) return;
+                const { data, error } = await client.auth.getSession();
+                if (error) {
+                    setStatus(status, getErrorMessage(error, 'Prihlásenie sa nepodarilo overiť.'), true);
+                } else if (!data.session) {
+                    window.location.replace('kniznica.html');
+                }
+            });
 
             signOutButton.disabled = false;
             const libraryJumpButton = document.getElementById('library-jump');
@@ -428,6 +418,9 @@
                     setStatus(status, getErrorMessage(error, 'Odhlásenie sa nepodarilo.'), true);
                     return;
                 }
+                sessionStorage.removeItem('matika-is-admin');
+                sessionStorage.removeItem('matika-library-view');
+                sessionStorage.removeItem('matikaplus-card-game-session');
                 window.location.replace('kniznica.html');
             });
 
@@ -502,7 +495,12 @@
             }
             if (materialQuery.error) throw materialQuery.error;
             materials = materialQuery.data || [];
-            renderMaterials();
+            if (!history.state || !history.state.libraryView) {
+                const savedView = sessionStorage.getItem('matika-library-view');
+                history.replaceState({ ...history.state, libraryView: savedView ? JSON.parse(savedView) : {} }, '');
+            }
+            restoreLibraryView();
+            window.addEventListener('popstate', restoreLibraryView);
             renderCredentialsTable();
             renderAdminMaterialList();
             renderAdminMaterialList();
@@ -514,6 +512,7 @@
                     activeCategory = categoryFilter.value;
                     activeSubcategory = '';
                     activeGrade = '';
+                    saveLibraryView();
                     renderLibraryCategories();
                     renderSubcategoryPanel();
                     renderMaterials();
@@ -598,6 +597,32 @@
             requestAnimationFrame(() => target.scrollIntoView({ behavior, block: 'start' }));
         }
 
+        function saveLibraryView() {
+            const libraryView = { category: activeCategory, subcategory: activeSubcategory, grade: activeGrade };
+            sessionStorage.setItem('matika-library-view', JSON.stringify(libraryView));
+            history.pushState({
+                ...history.state,
+                libraryView
+            }, '');
+        }
+
+        function restoreLibraryView() {
+            const view = history.state && history.state.libraryView;
+            activeCategory = view && categories.some((item) => !item.nadradena && item.nazov === view.category)
+                ? view.category : '';
+            activeSubcategory = view && categories.some((item) => item.nadradena === activeCategory && item.nazov === view.subcategory)
+                ? view.subcategory : '';
+            activeGrade = view && categories.some((item) => item.nadradena === `${activeCategory} / ${activeSubcategory}` && item.nazov === view.grade)
+                ? view.grade : '';
+            sessionStorage.setItem('matika-library-view', JSON.stringify({
+                category: activeCategory, subcategory: activeSubcategory, grade: activeGrade
+            }));
+            if (categoryFilter) categoryFilter.value = activeCategory;
+            renderLibraryCategories();
+            renderSubcategoryPanel();
+            renderMaterials();
+        }
+
         function animateCategoryPress(categoryName) {
             const card = [...document.querySelectorAll('#library-categories .library-category-card')]
                 .find((item) => item.dataset.categoryName === categoryName);
@@ -636,6 +661,7 @@
                     activeSubcategory = '';
                     activeGrade = '';
                     if (categoryFilter) categoryFilter.value = activeCategory;
+                    saveLibraryView();
                     renderLibraryCategories();
                     renderSubcategoryPanel();
                     renderMaterials();
@@ -652,7 +678,6 @@
             panel.replaceChildren();
             gradePanel.replaceChildren();
             gradePanel.hidden = true;
-            activeGrade = '';
             if (!activeCategory) {
                 panel.hidden = true;
                 return;
@@ -668,12 +693,18 @@
                 button.type = 'button';
                 button.className = 'subcategory-button';
                 if (activeSubcategory === subcategory.nazov) button.classList.add('is-active');
-                button.textContent = subcategory.nazov;
+                const opensOnlineGames = activeCategory === 'Hry a aktivity' && subcategory.nazov === 'Kartičkové hry';
+                if (opensOnlineGames) button.classList.add('is-online-games');
+                button.textContent = opensOnlineGames ? 'Hry online' : subcategory.nazov;
                 button.addEventListener('click', () => {
+                    if (opensOnlineGames) {
+                        window.location.href = 'online-hry.html';
+                        return;
+                    }
                     activeSubcategory = activeSubcategory === subcategory.nazov ? '' : subcategory.nazov;
                     activeGrade = '';
+                    saveLibraryView();
                     renderSubcategoryPanel();
-                    renderGradePanel();
                     renderMaterials();
                     scrollToMaterialResults();
                 });
@@ -704,6 +735,7 @@
                 button.textContent = grade.nazov;
                 button.addEventListener('click', () => {
                     activeGrade = activeGrade === grade.nazov ? '' : grade.nazov;
+                    saveLibraryView();
                     renderGradePanel();
                     renderMaterials();
                     scrollToMaterialResults();
@@ -1245,7 +1277,7 @@
             const subcategorySelect = document.getElementById('resource-subcategory');
             const gradeSelect = document.getElementById('resource-grade');
             subcategorySelect.replaceChildren(new Option('Bez podkategórie', ''));
-            categories.filter((category) => category.nadradena === categoryName).forEach((subcategory) => {
+            categories.filter((category) => category.nadradena === categoryName && category.nazov !== 'Kartičkové hry').forEach((subcategory) => {
                 subcategorySelect.add(new Option(subcategory.nazov, subcategory.nazov));
             });
             subcategorySelect.value = selectedSubcategory || '';

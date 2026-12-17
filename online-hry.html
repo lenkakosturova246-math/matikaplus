@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hry online | MATIKA+</title>
+<link rel="icon" type="image/svg+xml" href="favicon-circle.svg?v=2">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="online-hry.css?v=36">
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+<main class="online-games-page">
+    <div class="online-games-container">
+        <a class="online-games-back" href="ucitelia.html">← Späť do knižnice</a>
+        <header class="online-games-heading">
+            <p class="teacher-auth-kicker">MATIKA+ · HRY A AKTIVITY</p>
+            <h1>Hry online</h1>
+            <p>Vyberte si hru a pripravte ju pre svoju triedu.</p>
+        </header>
+
+        <section class="online-game-picker" aria-label="Dostupné hry">
+            <button id="card-game-open" class="online-game-tile" type="button" aria-expanded="false" aria-controls="card-game-setup">
+                <img class="online-game-tile-image" src="Obrázky KH.png" alt="">
+                <span class="online-game-tile-title">Kartičkové hry</span>
+            </button>
+        </section>
+
+        <section id="card-game-setup" class="card-game-section" hidden>
+            <div class="game-section-heading">
+                <div>
+                    <p class="teacher-auth-kicker">PRÍPRAVA HRY</p>
+                    <h2>Kartičkové hry</h2>
+                </div>
+                <button id="card-game-close" class="btn btn-outline-dark" type="button">Zavrieť</button>
+            </div>
+
+            <div id="card-game-configuration" class="game-configuration">
+                <section class="game-panel card-setup-panel">
+                    <div class="game-controls-row">
+                        <label class="game-control">
+                            <span>Riadky</span>
+                            <select id="game-rows" aria-label="Počet riadkov"></select>
+                        </label>
+                        <label class="game-control">
+                            <span>Stĺpce</span>
+                            <select id="game-columns" aria-label="Počet stĺpcov"></select>
+                        </label>
+                    </div>
+                    <div class="template-tools">
+                        <form id="template-form" class="template-save-form">
+                            <label class="game-control">
+                                <span>Názov hry</span>
+                                <input id="template-name" type="text" maxlength="60" placeholder="Zadajte názov hry" required>
+                            </label>
+                            <button class="btn btn-primary game-primary-action" type="submit">Uložiť hru</button>
+                        </form>
+                        <div class="template-load-form">
+                            <label class="game-control" for="saved-templates">
+                                <span>Uložené hry</span>
+                                <select id="saved-templates">
+                                    <option value="">Vyberte uloženú hru</option>
+                                </select>
+                            </label>
+                            <div class="template-load-actions">
+                                <button id="delete-template" class="btn btn-outline-danger template-delete-button" type="button" aria-label="Vymazať vybranú hru" title="Vymazať hru" disabled><span aria-hidden="true">🗑</span></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="math-toolbar" role="toolbar" aria-label="Matematické zápisy">
+                        <span>Vložiť do príkladu:</span>
+                        <button type="button" data-math-insert="²" aria-label="Mocnina dva">x²</button>
+                        <button type="button" data-math-insert="³" aria-label="Mocnina tri">x³</button>
+                        <button class="math-root" type="button" data-math-insert="√" aria-label="Druhá odmocnina">√</button>
+                        <button class="math-root" type="button" data-math-insert="∛" aria-label="Tretia odmocnina">∛</button>
+                        <button class="math-root" type="button" data-math-insert="∜" aria-label="Štvrtá odmocnina">∜</button>
+                        <button type="button" data-math-insert="□/□" aria-label="Zlomok">a/b</button>
+                        <button type="button" data-math-insert="□ □/□" aria-label="Zmiešané číslo">1 a/b</button>
+                        <button type="button" data-math-insert="%" aria-label="Percento">%</button>
+                        <button type="button" data-math-insert="(  )" aria-label="Zátvorky">( )</button>
+                        <button type="button" data-math-insert=" + " aria-label="Plus">+</button>
+                        <button type="button" data-math-insert=" − " aria-label="Mínus">−</button>
+                        <button class="math-multiply" type="button" data-math-insert=" · " aria-label="Krát">·</button>
+                        <button type="button" data-math-insert=" : " aria-label="Delené">:</button>
+                        <label class="answer-format-control" for="answer-format">
+                            <span>Formát výsledku</span>
+                            <select id="answer-format" disabled>
+                                <option value="">Vyber príklad</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="math-help">Výsledok sa vypočíta automaticky. Zlomky sa zobrazia pod sebou. Zmiešané číslo napíšte napr. 2 1/3. Kláves * sa zmení na · a okolo operátorov sa doplnia medzery.</p>
+                    <div id="question-grid" class="question-grid" aria-label="Príklady v kartičkách"></div>
+                </section>
+
+                <aside class="game-panel players-panel">
+                    <div class="panel-title-row">
+                        <div>
+                            <p class="teacher-auth-kicker">TÍM</p>
+                            <h3>Hráči a body</h3>
+                        </div>
+                    </div>
+                    <form id="player-form" class="player-add-form">
+                        <label class="visually-hidden" for="player-name">Meno hráča</label>
+                        <input id="player-name" name="name" type="text" maxlength="40" placeholder="Meno hráča" autocomplete="off" required>
+                        <button class="btn btn-primary game-primary-action" type="submit">Pridať</button>
+                    </form>
+                    <div id="player-list" class="player-list"></div>
+                    <p id="no-players-hint" class="game-hint">Pridajte aspoň jedného hráča.</p>
+                </aside>
+            </div>
+
+            <section id="game-theme-panel" class="game-panel theme-panel">
+                <div class="theme-header">
+                    <div>
+                        <p class="teacher-auth-kicker">VIZUÁLNA TÉMA</p>
+                        <h3>Téma</h3>
+                    </div>
+                    <label class="game-control">
+                        <span class="visually-hidden">Vyberte ročné obdobie</span>
+                        <select id="game-theme">
+                            <option value="jar">Jar</option>
+                            <option value="leto">Leto</option>
+                            <option value="jeseň">Jeseň</option>
+                            <option value="zima">Zima</option>
+                            <option value="__add-theme">+ Pridať tému…</option>
+                        </select>
+                    </label>
+                </div>
+                <form id="custom-theme-form" class="custom-theme-form" hidden>
+                    <label class="game-control">
+                        <span>Názov témy</span>
+                        <input id="custom-theme-name" type="text" maxlength="40" placeholder="Názov témy" required>
+                    </label>
+                    <label class="game-control">
+                        <span>Vyberte 5 obrázkov z počítača</span>
+                        <input id="custom-theme-images" type="file" accept="image/*" multiple required>
+                    </label>
+                    <p class="game-hint">Obrázky sa zmenšia a uložia iba v tomto prehliadači. Pridajte presne 5 obrázkov.</p>
+                    <div class="custom-theme-actions">
+                        <button class="btn btn-primary" type="submit">Uložiť tému</button>
+                        <button id="cancel-custom-theme" class="btn btn-outline-dark" type="button">Zrušiť</button>
+                    </div>
+                </form>
+                <p class="game-hint">Každý obrázok má vlastné bodové ohodnotenie. Pri hre ho učiteľ priradí vybranému hráčovi.</p>
+                <div id="theme-image-list" class="theme-image-list"></div>
+            </section>
+
+            <div id="game-start-row" class="game-start-row">
+                <p id="game-status" class="game-status" role="status" aria-live="polite"></p>
+                <button id="start-card-game" class="btn btn-primary game-primary-action game-start-button" type="button">Začať hru</button>
+            </div>
+
+            <section id="card-game-play" class="card-game-play" hidden>
+                <div class="game-section-heading">
+                    <div>
+                        <p class="teacher-auth-kicker">HRACIA PLOCHA</p>
+                        <h2 id="play-game-title">Vyberte si kartičku</h2>
+                    </div>
+                    <div class="play-heading-actions">
+                        <button id="shuffle-cards" class="btn btn-outline-dark" type="button">Pomiešať kartičky</button>
+                        <button id="edit-card-game" class="btn btn-outline-dark" type="button">Upraviť hru</button>
+                        <button id="end-save-card-game" class="btn btn-primary game-primary-action" type="button">Ukončiť a uložiť</button>
+                        <button id="end-delete-card-game" class="btn btn-outline-danger" type="button">Ukončiť a vymazať</button>
+                    </div>
+                </div>
+                <div class="play-layout">
+                    <div id="play-grid" class="play-grid" aria-label="Hracie kartičky"></div>
+                    <aside id="score-panel" class="game-panel score-panel">
+                        <h3>Hráči</h3>
+                        <p id="score-award-instruction" class="score-award-instruction" aria-live="polite"></p>
+                        <div id="play-scoreboard" class="play-scoreboard"></div>
+                        <div id="play-theme-points" class="play-theme-points"></div>
+                        <button id="undo-game-step" class="btn btn-outline-dark undo-game-step-action" type="button" disabled>Späť o krok</button>
+                    </aside>
+                </div>
+            </section>
+
+            <dialog id="save-game-details-dialog" class="save-game-details-dialog" aria-labelledby="save-game-details-title">
+                <form id="save-game-details-form">
+                    <h2 id="save-game-details-title">Uložiť rozohranú hru</h2>
+                    <label class="game-control">
+                        <span>Meno učiteľa</span>
+                        <input id="save-game-teacher" type="text" maxlength="80" autocomplete="name" required>
+                    </label>
+                    <label class="game-control">
+                        <span>Informácia (nepovinné)</span>
+                        <textarea id="save-game-info" rows="3" maxlength="240"></textarea>
+                    </label>
+                    <div class="save-game-details-actions">
+                        <button class="btn btn-primary game-primary-action" type="submit">Uložiť a ukončiť</button>
+                        <button id="cancel-save-game-details" class="btn btn-outline-dark" type="button">Zrušiť</button>
+                    </div>
+                </form>
+            </dialog>
+
+            <section id="in-progress-games" class="game-panel in-progress-games" aria-labelledby="in-progress-games-title" hidden>
+                <div class="panel-title-row">
+                    <div>
+                        <p class="teacher-auth-kicker">ULOŽENÉ STAVY</p>
+                        <h3 id="in-progress-games-title">Rozohrané hry</h3>
+                    </div>
+                </div>
+                <p class="game-hint">Každá hra zostane uložená, kým neodohráte všetky kartičky alebo ju nevymažete.</p>
+                <div id="in-progress-games-list" class="in-progress-games-list"></div>
+            </section>
+        </section>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="navbar-loader.js?v=8"></script>
+<script src="online-hry.js?v=49"></script>
+</body>
+</html>
