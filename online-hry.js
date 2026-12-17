@@ -198,6 +198,11 @@
         else state.inProgressGames[index] = game;
     }
 
+    function hasDuplicateName(games, name) {
+        const normalized = name.trim().toLocaleLowerCase('sk');
+        return games.some((game) => String(game.name).trim().toLocaleLowerCase('sk') === normalized);
+    }
+
     function updateUndoButton() {
         elements.undo.disabled = undoHistory.length === 0;
     }
@@ -1017,6 +1022,11 @@
             setStatus('Zadajte názov uloženej hry.', true);
             return;
         }
+        if (hasDuplicateName(state.savedTemplates, name) || hasDuplicateName(state.inProgressGames, name)) {
+            setStatus('Hra s týmto názvom už existuje. Zvoľte iný názov.', true);
+            elements.templateName.focus();
+            return;
+        }
         const template = {
             id: crypto.randomUUID(),
             name,
@@ -1361,6 +1371,12 @@
         const gameName = elements.templateName.value.trim();
         if (!gameName) {
             setStatus('Zadajte názov hry pred jej spustením.', true);
+            elements.templateName.focus();
+            return;
+        }
+        const otherTemplates = state.savedTemplates.filter((template) => template.id !== elements.savedTemplates.value);
+        if (hasDuplicateName(state.inProgressGames, gameName) || hasDuplicateName(otherTemplates, gameName)) {
+            setStatus('Hra s týmto názvom už existuje. Zvoľte iný názov.', true);
             elements.templateName.focus();
             return;
         }
