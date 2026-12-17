@@ -747,7 +747,22 @@
     }
 
     function onQuestionKeydown(event) {
-        if (event.target.name === 'expression' && event.key === 'Enter') event.preventDefault();
+        const field = event.target;
+        if (field.name !== 'expression') return;
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            return;
+        }
+        if ((event.key !== 'Backspace' && event.key !== 'Delete') || field.selectionStart !== field.selectionEnd) return;
+        const caret = field.selectionStart;
+        const match = event.key === 'Backspace'
+            ? field.value.slice(0, caret).match(/\s*[+−·:]\s*$/)
+            : field.value.slice(caret).match(/^\s*[+−·:]\s*/);
+        if (!match) return;
+        event.preventDefault();
+        const start = event.key === 'Backspace' ? caret - match[0].length : caret;
+        field.setRangeText('', start, start + match[0].length, 'start');
+        field.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     function recalculateAllQuestions() {
