@@ -441,6 +441,7 @@
         try {
             saveActiveGame();
             localStorage.setItem(storageKey, JSON.stringify(state));
+            scheduleRemotePush();
             saveGameSession();
             renderInProgressGames();
             return true;
@@ -1680,6 +1681,133 @@
         });
     }
 
+    const remoteTable = 'hry_online_ulozene';
+    const remoteConfig = window.MATIKAPLUS_SUPABASE;
+    let remoteClient = null;
+    let remoteReady = false;
+    let remoteSyncing = false;
+    let remotePushTimer = null;
+    const remoteKnown = new Map();
+
+    function getRemoteClient() {
+        if (remoteClient) return remoteClient;
+        if (!window.supabase || !remoteConfig || !remoteConfig.url || !remoteConfig.publishableKey) return null;
+        remoteClient = window.supabase.createClient(remoteConfig.url, remoteConfig.publishableKey, {
+            auth: {
+                persistSession: true,
+                storage: window.sessionStorage,
+                storageKey: 'matika-auth-session',
+                autoRefreshToken: true,
+                detectSessionInUrl: false
+            }
+        });
+        return remoteClient;
+    }
+
+    function localSharedItems() {
+        return [
+            ...state.inProgressGames.map((item) => ({ id: item.id, typ: 'hra', data: item })),
+            ...state.savedTemplates.map((item) => ({ id: item.id, typ: 'sablona', data: item }))
+        ];
+    }
+
+    function showSharedStorageMessage(message) {
+        setStatus(message, true);
+    }
+
+    async function syncFromRemote() {
+        const client = getRemoteClient();
+        if (!client || remoteSyncing) return;
+        remoteSyncing = true;
+        try {
+            const { data: sessionData } = await client.auth.getSession();
+            if (!sessionData || !sessionData.session) {
+                showSharedStorageMessage('Pre zdieľané ukladanie hier sa prihláste v Knižnici. Hry sa zatiaľ ukladajú len v tomto prehliadači.');
+                return;
+            }
+            const { data, error } = await client.from(remoteTable).select('id,typ,data');
+            if (error) throw error;
+            const remoteItems = data || [];
+            const remoteIds = new Set(remoteItems.map((row) => row.id));
+            const keepLocal = (item) => !remoteIds.has(item.id) && !remoteKnown.has(item.id) || item.id === activeGameId;
+            const remoteGames = remoteItems.filter((row) => row.typ === 'hra' && row.id !== activeGameId).map((row) => row.data);
+            const remoteTemplates = remoteItems.filter((row) => row.typ === 'sablona').map((row) => row.data);
+            state.inProgressGames = [...remoteGames, ...state.inProgressGames.filter(keepLocal)];
+            state.savedTemplates = [...remoteTemplates, ...state.savedTemplates.filter(keepLocal)];
+            remoteKnown.clear();
+            remoteItems.forEach((row) => remoteKnown.set(row.id, JSON.stringify(row.data)));
+            remoteReady = true;
+            localStorage.setItem(storageKey, JSON.stringify(state));
+            renderInProgressGames();
+            renderSavedTemplates();
+            await pushRemote();
+        } catch {
+            setStatus('Zdieľané hry sa nepodarilo načítať. Skúste stránku obnoviť.', true);
+        } finally {
+            remoteSyncing = false;
+        }
+    }
+
+    async function pushRemote() {
+        const client = getRemoteClient();
+        if (!client || !remoteReady) return;
+        const items = localSharedItems();
+        const changed = items.filter((item) => remoteKnown.get(item.id) !== JSON.stringify(item.data));
+        const currentIds = new Set(items.map((item) => item.id));
+        const removed = [...remoteKnown.keys()].filter((id) => !currentIds.has(id));
+        try {
+            if (changed.length) {
+                const { error } = await client.from(remoteTable).upsert(
+                    changed.map((item) => ({ id: item.id, typ: item.typ, data: item.data, updated_at: new Date().toISOString() }))
+                );
+                if (error) throw error;
+                changed.forEach((item) => remoteKnown.set(item.id, JSON.stringify(item.data)));
+            }
+            if (removed.length) {
+                const { error } = await client.from(remoteTable).delete().in('id', removed);
+                if (error) throw error;
+                removed.forEach((id) => remoteKnown.delete(id));
+            }
+        } catch {
+            setStatus('Zmeny sa nepodarilo uložiť do zdieľaného úložiska. Skúste to znova.', true);
+        }
+    }
+
+    function scheduleRemotePush() {
+        if (!remoteReady) return;
+        clearTimeout(remotePushTimer);
+        remotePushTimer = setTimeout(pushRemote, 700);
+    }
+
+    window.addEventListener('focus', () => {
+        if (remoteReady && gameView !== 'play') syncFromRemote();
+    });
+
+    async function requireLogin() {
+        const client = getRemoteClient();
+        let session = null;
+        try {
+            if (client) session = (await client.auth.getSession()).data.session;
+        } catch {
+            session = null;
+        }
+        if (!session) {
+            window.location.replace('kniznica.html');
+            return false;
+        }
+        document.documentElement.style.visibility = '';
+        window.addEventListener('pageshow', async (event) => {
+            if (!event.persisted) return;
+            const { data } = await client.auth.getSession();
+            if (!data.session) window.location.replace('kniznica.html');
+        });
+        return true;
+    }
+
+    document.documentElement.style.visibility = 'hidden';
     restoreGameSession();
     init();
+    requireLogin().then((allowed) => {
+        if (allowed) syncFromRemote();
+    });
 })();
